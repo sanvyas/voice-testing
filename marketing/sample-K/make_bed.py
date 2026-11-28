@@ -37,7 +37,7 @@ for bar in range(int(DUR / (4 * beat))):
 pad = sum(np.sin(2 * np.pi * f * t + i) for i, f in enumerate([220, 261.63, 329.63, 440])) / 4
 pad *= np.clip((t - (7.6 if DUR <= 16 else 3.8)) / 1.5, 0, 1) * 0.30
 
-gain = np.where(t < 8, 1.0, 10 ** (-10 / 20)) if DUR <= 16 else np.where(t < 24, 1.0, 10 ** (-5 / 20))
+gain = np.where(t < 8, 1.0, 10 ** (-10 / 20)) if DUR <= 16 else np.where(t < DUR - 5.5, 1.0, 10 ** (-5 / 20))
 mix = L * gain + pad
 mix *= np.clip((DUR - t) / (4.0 if DUR <= 16 else 3.0), 0, 1) ** 1.5      # fade out over the last 4 s
 mix *= np.clip(t / 0.02, 0, 1)

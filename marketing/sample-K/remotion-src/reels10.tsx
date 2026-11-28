@@ -10,24 +10,24 @@ import { Handset, KW, Light } from './reels5';
    30 fps, 120 BPM: one bar = 60 frames. Timeline (frames):
    A hook 0-48 | B product reveal 48-120 | C picks up + talks 120-300 | D sorts 300-480 | E notes the order 480-600 | F WhatsApp 600-720 | G end card 720-870 */
 
-const cl = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
-const eo = Easing.bezier(0.16, 1, 0.3, 1);
-const ip = (f: number, a: [number, number], b: [number, number], easing: (t: number) => number = eo) => interpolate(f, a, b, { ...cl, easing });
-const useSpr = (delay = 0, damping = 14, stiffness = 170) => {
+export const cl = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+export const eo = Easing.bezier(0.16, 1, 0.3, 1);
+export const ip = (f: number, a: [number, number], b: [number, number], easing: (t: number) => number = eo) => interpolate(f, a, b, { ...cl, easing });
+export const useSpr = (delay = 0, damping = 14, stiffness = 170) => {
   const f = useCurrentFrame(); const { fps } = useVideoConfig();
   return spring({ frame: f - delay, fps, config: { damping, stiffness } });
 };
 
 /* ---------- scene plumbing ---------- */
-const RevealMask: React.FC<{ children: React.ReactNode; enabled?: boolean; at?: string; len?: number }> = ({ children, enabled = true, at = '50% 78%', len = 16 }) => {
+export const RevealMask: React.FC<{ children: React.ReactNode; enabled?: boolean; at?: string; len?: number }> = ({ children, enabled = true, at = '50% 78%', len = 16 }) => {
   const f = useCurrentFrame();
   const r = enabled ? ip(f, [0, len], [0, 2400], Easing.out(Easing.cubic)) : 2400;
   return <AbsoluteFill style={{ clipPath: `circle(${r}px at ${at})` }}>{children}</AbsoluteFill>;
 };
-const Scene: React.FC<{ from: number; dur: number; reveal?: boolean; children: React.ReactNode }> = ({ from, dur, reveal = true, children }) => (
+export const Scene: React.FC<{ from: number; dur: number; reveal?: boolean; children: React.ReactNode }> = ({ from, dur, reveal = true, children }) => (
   <Sequence from={from} durationInFrames={dur}><RevealMask enabled={reveal}>{children}</RevealMask></Sequence>
 );
-const Glow: React.FC = () => {
+export const Glow: React.FC = () => {
   const f = useCurrentFrame();
   return <AbsoluteFill style={{ background: `radial-gradient(760px 640px at ${50 + 28 * Math.sin(f / 70)}% ${62 + 10 * Math.cos(f / 55)}%, rgba(31,163,122,.30), transparent 70%)` }} />;
 };
@@ -66,7 +66,7 @@ const ExTag: React.FC<{ light: boolean }> = ({ light }) => {
 
 /* ---------- a big phone ---------- */
 const PW = 700, PH = 1200;
-const PhoneFrame: React.FC<{ children: React.ReactNode; top?: number; delay?: number }> = ({ children, top = 470, delay = 0 }) => {
+export const PhoneFrame: React.FC<{ children: React.ReactNode; top?: number; delay?: number }> = ({ children, top = 470, delay = 0 }) => {
   const f = useCurrentFrame();
   const s = useSpr(delay, 20, 105);
   const fy = Math.sin(f / 24) * 6;
@@ -81,17 +81,17 @@ const PhoneFrame: React.FC<{ children: React.ReactNode; top?: number; delay?: nu
 };
 
 /* ---------- small icons ---------- */
-const Check: React.FC<{ size?: number; bg?: string }> = ({ size = 38, bg = C.green2 }) => (
+export const Check: React.FC<{ size?: number; bg?: string }> = ({ size = 38, bg = C.green2 }) => (
   <div style={{ width: size, height: size, borderRadius: size / 2, background: bg, display: 'grid', placeItems: 'center', flex: 'none' }}>
     <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" /></svg>
   </div>
 );
-const Pin: React.FC<{ color?: string }> = ({ color = C.green }) => <svg width="34" height="34" viewBox="0 0 24 24"><path fill={color} d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" /></svg>;
-const Clock: React.FC<{ color?: string }> = ({ color = C.green }) => <svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke={color} strokeWidth="2.4" /><path d="M12 6.5V12l3.6 2.2" fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round" /></svg>;
-const WaIcon: React.FC<{ size?: number }> = ({ size = 56 }) => <div style={{ width: size, height: size, borderRadius: size * 0.28, background: '#25D366', display: 'grid', placeItems: 'center', flex: 'none' }}><Handset size={size * 0.62} /></div>;
+export const Pin: React.FC<{ color?: string }> = ({ color = C.green }) => <svg width="34" height="34" viewBox="0 0 24 24"><path fill={color} d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" /></svg>;
+export const Clock: React.FC<{ color?: string }> = ({ color = C.green }) => <svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke={color} strokeWidth="2.4" /><path d="M12 6.5V12l3.6 2.2" fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round" /></svg>;
+export const WaIcon: React.FC<{ size?: number }> = ({ size = 56 }) => <div style={{ width: size, height: size, borderRadius: size * 0.28, background: '#25D366', display: 'grid', placeItems: 'center', flex: 'none' }}><Handset size={size * 0.62} /></div>;
 
 /* =================== A: hook =================== */
-const MissedCard: React.FC<{ name: string; at: number; i: number }> = ({ name, at, i }) => {
+export const MissedCard: React.FC<{ name: string; at: number; i: number }> = ({ name, at, i }) => {
   const s = useSpr(at, 15, 190);
   return (
     <div style={{ position: 'absolute', left: 90, right: 90, top: 540 + i * 134, height: 116, borderRadius: 32, background: 'rgba(255,255,255,.09)', border: '2px solid rgba(255,255,255,.16)', display: 'flex', alignItems: 'center', gap: 26, padding: '0 30px', transform: `translateX(${(1 - s) * 900}px) scale(${0.96 + 0.04 * s})`, opacity: Math.min(1, s * 2) }}>
@@ -248,12 +248,12 @@ const SceneC: React.FC = () => (
 );
 
 /* =================== D: sorts (light) =================== */
-const LANES = [
+export const LANES = [
   { en: 'Needs you', hi: 'आपके लिए', bg: '#FFF3E8', br: '#F2C79E', ac: C.warn, y: 650 },
   { en: 'Good to know', hi: 'बस जानकारी', bg: '#E9F6F0', br: '#9AD6B8', ac: '#07573F', y: 912 },
   { en: 'Not worth it', hi: 'ज़रूरी नहीं', bg: '#EEF1F0', br: '#CBD3D0', ac: '#5B6B66', y: 1174 },
 ];
-const Lane: React.FC<{ i: number; land: number }> = ({ i, land }) => {
+export const Lane: React.FC<{ i: number; land: number }> = ({ i, land }) => {
   const f = useCurrentFrame(); const L = LANES[i];
   const s = useSpr(4 + i * 5, 16, 150);
   const pulse = interpolate(f, [land, land + 6, land + 24], [0, 1, 0], cl);
@@ -310,7 +310,7 @@ const SceneD: React.FC = () => {
 };
 
 /* =================== E: notes the order =================== */
-const OrderRow: React.FC<{ label: string; value: string; at: number }> = ({ label, value, at }) => {
+export const OrderRow: React.FC<{ label: string; value: string; at: number }> = ({ label, value, at }) => {
   const s = useSpr(at, 14, 200);
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 18, padding: '13px 0', borderTop: `2px solid ${C.line}`, opacity: Math.min(1, s * 2), transform: `translateX(${(1 - s) * -60}px)` }}>
