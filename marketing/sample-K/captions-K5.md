@@ -28,6 +28,13 @@ Comment karein "ORDER", hum aapse sampark karenge.
 ## Cover alt text
 गहरे लाल-हरे रंग पर “आप busy थे, call miss हो गया…”, तीन पंक्तियों की timeline (Ramesh का call, आप busy: miss, order दूसरी दुकान गया) और बड़े अक्षरों में “−₹650”।
 
+## Caption (English, short)
+A missed call is a lost order. Munshi, your AI assistant, answers when you can't, notes the order, sorts the calls that matter, and WhatsApps the caller. (Example numbers. Munshi is an AI and says so.)
+
+Comment "ORDER" to learn more.
+
+#Munshi #MissedCalls #AIAssistant #SmallBusinessIndia #KiranaStore #WhatsAppBusiness #VoiceAI
+
 ## Caption (English)
 You were busy. The call went unanswered. Ramesh's ₹650 order went to the shop next door.
 
