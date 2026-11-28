@@ -1,8 +1,8 @@
-"""Original 120 BPM bass-led bed for the sample reel (no third-party audio). Usage: python3 make_bed.py out.wav"""
+"""Original 120 BPM bass-led bed for the sample reels (no third-party audio). Usage: python3 make_bed.py out.wav [seconds]"""
 import sys, wave
 import numpy as np
 
-SR, DUR, BPM = 48000, 16.0, 120
+SR, DUR, BPM = 48000, float(sys.argv[2]) if len(sys.argv) > 2 else 16.0, 120
 n = int(SR * DUR)
 t = np.arange(n) / SR
 beat = 60 / BPM
@@ -17,6 +17,14 @@ for k in range(int(DUR / beat)):
     ph = 2 * np.pi * np.cumsum(freq) / SR
     L[s:s + m] += np.sin(ph) * np.exp(-tt * 9) * (1.0 if k % 4 == 0 else 0.8)
 
+# soft off-beat hats (filtered noise) for a little more drive
+rng = np.random.default_rng(7)
+for k in range(int(DUR / beat)):
+    s0 = int((k + 0.5) * beat * SR); m = int(0.06 * SR)
+    if s0 + m > n: break
+    nz = rng.standard_normal(m); nz = np.diff(nz, prepend=0)
+    L[s0:s0 + m] += 0.07 * nz * np.exp(-np.arange(m) / SR * 70)
+
 # sub bass note per bar, alternating A1 / G1
 for bar in range(int(DUR / (4 * beat))):
     s, m = int(bar * 4 * beat * SR), int(4 * beat * SR)
@@ -27,11 +35,11 @@ for bar in range(int(DUR / (4 * beat))):
 
 # soft mid pad (A minor) that enters at 8 s
 pad = sum(np.sin(2 * np.pi * f * t + i) for i, f in enumerate([220, 261.63, 329.63, 440])) / 4
-pad *= np.clip((t - 7.6) / 1.5, 0, 1) * 0.30
+pad *= np.clip((t - (7.6 if DUR <= 16 else 3.8)) / 1.5, 0, 1) * 0.30
 
-gain = np.where(t < 8, 1.0, 10 ** (-10 / 20))
+gain = np.where(t < 8, 1.0, 10 ** (-10 / 20)) if DUR <= 16 else np.where(t < 24, 1.0, 10 ** (-5 / 20))
 mix = L * gain + pad
-mix *= np.clip((DUR - t) / 4.0, 0, 1) ** 1.5      # fade out over the last 4 s
+mix *= np.clip((DUR - t) / (4.0 if DUR <= 16 else 3.0), 0, 1) ** 1.5      # fade out over the last 4 s
 mix *= np.clip(t / 0.02, 0, 1)
 mix = np.tanh(mix * 0.9) * 0.78
 pcm = (mix * 32767).astype(np.int16)
