@@ -28,6 +28,29 @@ Comment karein "ORDER", hum aapse sampark karenge.
 ## Cover alt text
 गहरे लाल-हरे रंग पर “आप busy थे, call miss हो गया…”, तीन पंक्तियों की timeline (Ramesh का call, आप busy: miss, order दूसरी दुकान गया) और बड़े अक्षरों में “−₹650”।
 
+## Caption (English)
+You were busy. The call went unanswered. Ramesh's ₹650 order went to the shop next door.
+
+Munshi is the AI assistant for your business. When your phone keeps ringing and you can't pick up, Munshi does:
+• Answers in a natural voice and tells the caller up front that it is an AI
+• Notes the order live: items, time, address, name
+• Separates the calls that matter from the ones that don't
+• Gives you one line, and one tap to call back
+• Sends the caller a WhatsApp message with your address and hours
+
+In the app you see how many calls were answered, how many are only for you, and how many weren't worth your time.
+
+(Names, amounts and counts are examples; yours will differ. Munshi is an AI and says so, so make the important calls yourself.)
+
+Comment "ORDER" and we'll get in touch.
+
+**Hashtags (English)**
+#Munshi #MissedCalls #AIAssistant #AIReceptionist #VoiceAI #SmallBusinessIndia #KiranaStore #ShopOwners #WhatsAppBusiness #CustomerService
+Optional extras (swap in, keep the total at about 10 to 12): #BusinessAutomation #SmallBusinessTips #RetailIndia #LocalBusiness
+
+**DM auto-reply (English)**
+Hi! To tell you more about Munshi, please send your shop's name and city. We'll get in touch. (I'm an AI assistant.)
+
 ## Hashtags
 #Munshi #MissedCall #Kirana #SmallBusinessIndia #दुकानदार #WhatsAppBusiness #AIAssistant
 
