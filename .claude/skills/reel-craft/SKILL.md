@@ -5,6 +5,8 @@ description: How to design and produce short vertical reels (Instagram/YouTube S
 
 # Reel craft: learn the method, never copy the visuals
 
+Before building any reel or video, also run the `design-ideas` skill (search its library for effects and motion ideas, pick one hero idea, say which you chose). This skill covers story, pacing, voice and claims; `design-ideas` covers visual and interaction ideas.
+
 Source 1: seven public reels read with the `instagram-post-reader` skill (caption, counts, sample comments, frames viewed; audio was not transcribed). Counts are as of the fetch, Nov 2026. Comment counts include low-quality and off-topic comments, so treat ratios as a rough signal only.
 Source 2: five iterations of one Munshi reel (K1 to K5, `marketing/sample-K/`) with the owner's feedback on each. That feedback is the strongest signal in this file; see "What the owner rejected" below.
 
