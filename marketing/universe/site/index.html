@@ -6,14 +6,12 @@
 <title>Munshi</title>
 <script>document.documentElement.classList.add('js')</script>
 <meta name="description" content="Munshi picks up when you can't, talks to your caller in their language, notes the order and sorts the calls that matter. Early access.">
-<meta name="theme-color" content="#0A0920">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23FFB52E'/%3E%3Cpath d='M27 33h46a6 6 0 0 1 6 6v22a6 6 0 0 1-6 6H48L34 79V67h-7a6 6 0 0 1-6-6V39a6 6 0 0 1 6-6z' fill='%230A0920'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#F3F2ED">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='28' fill='%230B0B0F'/%3E%3Ccircle cx='50' cy='50' r='20' fill='%23CCFF3D'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <a class="skip" href="#hero">Skip to content</a>
-<canvas id="stars" aria-hidden="true"></canvas>
-<div class="grain" aria-hidden="true"></div>
 
 <header class="nav" id="nav">
   <a class="brand" href="#hero" aria-label="Munshi home"><span class="brand-mark" aria-hidden="true">म</span><span class="brand-name">Munshi</span></a>
@@ -24,7 +22,7 @@
   </nav>
   <div class="nav-end">
     <button class="lang" id="lang" type="button" aria-label="Switch language"><span data-l="en">EN</span><i></i><span data-l="hi">हिं</span></button>
-    <a class="pill pill-gold" href="https://munshi-r3ws.onrender.com/assistant/" data-i18n="nav_try">Try it</a>
+    <a class="pill pill-ink" href="https://munshi-r3ws.onrender.com/assistant/" data-i18n="nav_try">Try it</a>
   </div>
 </header>
 
@@ -39,25 +37,23 @@
     </h1>
     <p class="lede" data-i18n="hero_sub">When you can't pick up, Munshi does. It talks to your caller in their language, notes the order, and sorts the calls that matter from the ones that don't.</p>
     <div class="cta-row">
-      <a class="btn btn-gold" id="cta-app" href="https://munshi-r3ws.onrender.com/assistant/"><span data-i18n="hero_cta1">Try Munshi</span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="btn btn-primary" id="cta-app" href="https://munshi-r3ws.onrender.com/assistant/"><span data-i18n="hero_cta1">Try Munshi</span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       <a class="btn btn-ghost" href="#listen" data-i18n="hero_cta2">Hear a real call</a>
     </div>
     <p class="fine" data-i18n="hero_fine">Munshi tells every caller that it is an AI.</p>
   </div>
 
   <div class="hero-stage">
-    <div class="arch" id="arch" role="img" aria-label="A window: a missed call at night, turning into an order written in a ledger as you move over it">
+    <div class="arch" id="arch" role="img" aria-label="A window: a missed call, turning into an order noted by Munshi as you move over it">
       <div class="ledger" aria-hidden="true">
-        <div class="ledger-ribbon"></div>
-        <div class="ledger-head"><span>खाता</span><span>7:42 शाम</span></div>
+        <div class="ledger-head"><span>Munshi · खाता</span><span>7:42 PM</span></div>
+        <span class="ledger-live"><i></i>Noted live</span>
         <ul class="ledger-lines">
-          <li style="--r:-1.2deg">रमेश कुमार</li>
-          <li style="--r:.8deg">आटा 10 kg</li>
-          <li style="--r:-.6deg">चीनी 2 kg</li>
-          <li style="--r:1deg">कल सुबह · घर पर</li>
-          <li style="--r:-.9deg">21, मेन बाज़ार</li>
+          <li><span>Caller</span>रमेश कुमार</li>
+          <li><span>Order</span>आटा 10 kg · चीनी 2 kg</li>
+          <li><span>When</span>कल सुबह · घर पर</li>
+          <li><span>Where</span>21, मेन बाज़ार</li>
         </ul>
-        <div class="stamp"><b>नोट हो गया</b><i>✓</i></div>
         <div class="ledger-foot" data-i18n="hero_ledger">Answered. Written. Done.</div>
       </div>
       <canvas id="ink" aria-hidden="true"></canvas>
@@ -117,7 +113,7 @@
             <div class="scr scr2">
               <div class="live"><h4>Ramesh Kumar</h4><span class="livechip"><i></i>LIVE</span></div>
               <div class="mini-party"><div class="av sm">RK</div><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-              <div class="mini-party ai"><div class="av sm gold">म</div><div class="bars gold"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+              <div class="mini-party ai"><div class="av sm ai">म</div><div class="bars ai"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
               <div class="cap" data-i18n="p_caption">नमस्ते! मैं Munshi, शर्मा किराना का AI असिस्टेंट। बताइए?</div>
               <div class="order"><div class="order-h" data-i18n="p_order">Order, live</div>
                 <div class="fld" style="--d:.5s"><span>आइटम</span><b>आटा 10 kg · चीनी 2 kg</b></div>
@@ -143,7 +139,7 @@
         <div class="face back">
           <div class="screen wa">
             <div class="island"></div>
-            <div class="wa-head"><div class="av sm gold">श</div><div><b>शर्मा किराना</b><small>business · AI assistant</small></div></div>
+            <div class="wa-head"><div class="av sm ai">श</div><div><b>शर्मा किराना</b><small>business · AI assistant</small></div></div>
             <div class="wa-body">
               <div class="wa-day">आज</div>
               <div class="wa-msg"><p data-i18n="p_wa1">नमस्ते रमेश जी! मैं शर्मा किराना का AI असिस्टेंट हूँ। आपकी call नोट हो गई है।</p><div class="wa-row"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0b7a5b" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>21, Main Bazaar</div><div class="wa-row"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#0b7a5b" stroke-width="2.4"/><path d="M12 6.5V12l3.6 2.2" fill="none" stroke="#0b7a5b" stroke-width="2.4" stroke-linecap="round"/></svg>8 am – 9 pm</div><p class="wa-small" data-i18n="p_wa2">कुछ जोड़ना हो तो यहीं reply करें।</p><time>7:52 pm ✓✓</time></div>
@@ -170,7 +166,7 @@
       </div>
       <div class="p-parties">
         <div class="party" id="pCaller"><div class="av">RK</div><div><b>Ramesh</b><small data-i18n="listen_caller">caller</small></div><canvas width="360" height="64"></canvas></div>
-        <div class="party ai" id="pAi"><div class="av gold">म</div><div><b>Munshi</b><small data-i18n="listen_ai">AI assistant</small></div><canvas width="360" height="64"></canvas></div>
+        <div class="party ai" id="pAi"><div class="av ai">म</div><div><b>Munshi</b><small data-i18n="listen_ai">AI assistant</small></div><canvas width="360" height="64"></canvas></div>
       </div>
       <div class="p-cap" id="pcap" aria-live="off">…</div>
       <input class="p-seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
@@ -199,7 +195,7 @@
       <div class="kpi"><b data-count="3">0</b><span data-i18n="k1">Needs you</span><small data-i18n="k1s">calls waiting for your reply</small></div>
       <div class="kpi"><b data-count="12">0</b><span data-i18n="k2">Answered this week</span><small data-i18n="k2s">by Munshi, while you were busy</small></div>
       <div class="kpi"><b data-count="4">0</b><span data-i18n="k3">Not worth your time</span><small data-i18n="k3s">set aside for you</small></div>
-      <div class="kpi gold"><b data-count="3400" data-prefix="₹">₹0</b><span data-i18n="k4">in orders noted</span><small data-i18n="k4s">example figure</small></div>
+      <div class="kpi hl"><b data-count="3400" data-prefix="₹">₹0</b><span data-i18n="k4">in orders noted</span><small data-i18n="k4s">example figure</small></div>
     </div>
     <p class="fine center" data-i18n="num_fine">Example numbers. The first three are counts the app shows today; the app does not total order value yet.</p>
   </div>
@@ -211,7 +207,7 @@
     <h2 class="h-display"><span class="line"><span class="rv" data-i18n="end_h">Busy? <em>Munshi</em> is here.</span></span></h2>
     <p class="lede center" data-i18n="end_p">Munshi is in early access. Open the app, make a test call from inside it, and watch your own call get written down.</p>
     <div class="cta-row center">
-      <a class="btn btn-gold big" href="https://munshi-r3ws.onrender.com/assistant/"><span data-i18n="end_cta">Open the app</span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="btn btn-primary big" href="https://munshi-r3ws.onrender.com/assistant/"><span data-i18n="end_cta">Open the app</span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       <a class="btn btn-ghost big" id="cta-contact" href="#" hidden data-i18n="end_cta2">Talk to us</a>
     </div>
   </div>

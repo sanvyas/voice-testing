@@ -1,4 +1,4 @@
-/* Munshi site: Midnight & Marigold. No libraries, no build step.
+/* Munshi site: Ink & Cobalt. No libraries, no build step.
    Effects (from the design-ideas library): ink reveal (P03/E01) is the hero; E08 headline masks; E04 dust for the lost order;
    E06 phone flip; E09 ring of shops. Everything has a calm fallback (prefers-reduced-motion, touch). */
 (() => {
@@ -120,48 +120,6 @@ function initReveal() {
   setTimeout(() => $$('.hero .rv').forEach((r) => r.classList.add('in')), 2200);   // failsafe: the opening headline is never left hidden
 }
 
-/* ---------------- starfield with comets (calls) ---------------- */
-function initStars() {
-  const cv = $('#stars'), ctx = cv.getContext('2d');
-  let W, H, dpr, stars = [], comet = null, nextComet = 2500, px = 0, py = 0, last = performance.now();
-  function size() {
-    dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
-    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round((W * H) / (coarse ? 14000 : 9000));
-    stars = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * 0.9 + 0.1, tw: Math.random() * 6.28 }));
-    if (reduce) draw(0);
-  }
-  function draw(t) {
-    ctx.clearRect(0, 0, W, H);
-    for (const s of stars) {
-      const a = 0.25 + 0.55 * s.z * (0.6 + 0.4 * Math.sin(t / 900 + s.tw));
-      ctx.fillStyle = `rgba(255,${230 - s.z * 40 | 0},${190 - s.z * 60 | 0},${a})`;
-      ctx.fillRect(s.x + px * s.z * 16, s.y + py * s.z * 12, s.z * 1.7 + 0.3, s.z * 1.7 + 0.3);
-    }
-    if (comet) {
-      const k = comet.t, x = lerp(comet.x0, comet.x1, k), y = lerp(comet.y0, comet.y1, k);
-      const g = ctx.createLinearGradient(x, y, x - comet.dx * 0.18, y - comet.dy * 0.18);
-      g.addColorStop(0, 'rgba(255,210,122,.95)'); g.addColorStop(1, 'rgba(255,138,31,0)');
-      ctx.strokeStyle = g; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - comet.dx * 0.18, y - comet.dy * 0.18); ctx.stroke();
-      ctx.fillStyle = '#FFE7B0'; ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 6.28); ctx.fill();
-    }
-  }
-  function loop(now) {
-    const dt = now - last; last = now;
-    nextComet -= dt;
-    if (!comet && nextComet <= 0) {
-      const x0 = W * (0.5 + Math.random() * 0.6), y0 = -20, x1 = x0 - W * (0.5 + Math.random() * 0.3), y1 = H * (0.35 + Math.random() * 0.4);
-      comet = { x0, y0, x1, y1, dx: x1 - x0, dy: y1 - y0, t: 0 }; nextComet = 6000 + Math.random() * 4000;
-    }
-    if (comet) { comet.t += dt / 1400; if (comet.t >= 1) comet = null; }
-    draw(now);
-    requestAnimationFrame(loop);
-  }
-  addEventListener('resize', size); size();
-  addEventListener('pointermove', (e) => { px = e.clientX / innerWidth - 0.5; py = e.clientY / innerHeight - 0.5; }, { passive: true });
-  if (!reduce) requestAnimationFrame(loop);
-}
-
 /* ---------------- hero: ink reveal (P03 / E01) ---------------- */
 function initInk() {
   const arch = $('#arch'), cv = $('#ink');
@@ -169,38 +127,35 @@ function initInk() {
   const ctx = cv.getContext('2d');
   const night = document.createElement('canvas'), nctx = night.getContext('2d');
   const ink = document.createElement('canvas'), ictx = ink.getContext('2d');
-  const glow = document.createElement('canvas'), gctx = glow.getContext('2d');
   const SC = 0.5;
   let W, H, dpr, active = false, user = false, last = null, t0 = performance.now(), prev = t0;
   const mkBrush = (rgb) => { const b = document.createElement('canvas'); b.width = b.height = 128; const c = b.getContext('2d'); const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, `rgba(${rgb},1)`); g.addColorStop(0.55, `rgba(${rgb},.85)`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(0, 0, 128, 128); return b; };
-  const brush = mkBrush('255,255,255'), gbrush = mkBrush('255,181,46');
+  const brush = mkBrush('255,255,255');
   const handset = new Path2D('M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z');
 
-  function drawNight() {
+  function drawNight() {   // the top layer: a flat grey "missed call" that the visitor wipes away
     nctx.setTransform(dpr, 0, 0, dpr, 0, 0); nctx.clearRect(0, 0, W, H);
-    const g = nctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#221d66'); g.addColorStop(0.55, '#0d0b2c'); g.addColorStop(1, '#06051a');
-    nctx.fillStyle = g; nctx.fillRect(0, 0, W, H);
-    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 90; i++) { nctx.fillStyle = `rgba(255,230,190,${0.15 + rnd() * 0.6})`; const s = rnd() * 1.8 + 0.4; nctx.fillRect(rnd() * W, rnd() * H, s, s); }
-    for (let i = 1; i <= 4; i++) { nctx.strokeStyle = `rgba(255,181,46,${0.2 - i * 0.035})`; nctx.lineWidth = 1.5; nctx.beginPath(); nctx.arc(W / 2, H * 0.4, 56 + i * 48, 0, 6.28); nctx.stroke(); }
-    nctx.save(); nctx.translate(W / 2, H * 0.4);
-    const rg = nctx.createRadialGradient(0, 0, 0, 0, 0, 74); rg.addColorStop(0, 'rgba(242,69,46,.95)'); rg.addColorStop(1, 'rgba(242,69,46,.55)');
-    nctx.fillStyle = rg; nctx.beginPath(); nctx.arc(0, 0, 62, 0, 6.28); nctx.fill();
-    nctx.rotate(Math.PI * 0.75); nctx.scale(3, 3); nctx.translate(-12, -12); nctx.fillStyle = '#fff'; nctx.fill(handset); nctx.restore();
+    nctx.fillStyle = '#DEDDD6'; nctx.fillRect(0, 0, W, H);
+    nctx.strokeStyle = 'rgba(11,11,15,.09)'; nctx.lineWidth = 1;
+    for (let x = 0; x <= W; x += 46) { nctx.beginPath(); nctx.moveTo(x + .5, 0); nctx.lineTo(x + .5, H); nctx.stroke(); }
+    for (let y = 0; y <= H; y += 46) { nctx.beginPath(); nctx.moveTo(0, y + .5); nctx.lineTo(W, y + .5); nctx.stroke(); }
+    nctx.save(); nctx.translate(W / 2, H * 0.34);
+    nctx.strokeStyle = 'rgba(11,11,15,.28)'; nctx.lineWidth = 1.5; nctx.beginPath(); nctx.arc(0, 0, 78, 0, 6.28); nctx.stroke();
+    nctx.fillStyle = '#0B0B0F'; nctx.beginPath(); nctx.arc(0, 0, 54, 0, 6.28); nctx.fill();
+    nctx.rotate(Math.PI * 0.75); nctx.scale(2.6, 2.6); nctx.translate(-12, -12); nctx.fillStyle = '#F3F2ED'; nctx.fill(handset); nctx.restore();
     nctx.textAlign = 'center';
-    nctx.fillStyle = '#FFD27A'; nctx.font = `${Math.round(W * 0.2)}px "Rozha One"`; nctx.fillText('7:42', W / 2, H * 0.69);
-    nctx.fillStyle = '#ff8b7b'; nctx.font = `600 ${Math.round(W * 0.052)}px Hind, sans-serif`; nctx.fillText('MISSED CALL', W / 2, H * 0.755);
-    nctx.fillStyle = 'rgba(244,238,219,.7)'; nctx.font = `500 ${Math.round(W * 0.05)}px Hind, sans-serif`; nctx.fillText('Ramesh Kumar', W / 2, H * 0.815);
+    nctx.fillStyle = '#0B0B0F'; nctx.font = `${Math.round(W * 0.2)}px "Instrument Serif"`; nctx.fillText('7:42', W / 2, H * 0.69);
+    nctx.fillStyle = '#6B6B73'; nctx.font = `500 ${Math.round(W * 0.028)}px "JetBrains Mono", monospace`; nctx.fillText('MISSED CALL', W / 2, H * 0.755);
+    nctx.fillStyle = '#0B0B0F'; nctx.font = `400 ${Math.round(W * 0.062)}px "Instrument Serif", serif`; nctx.fillText('Ramesh Kumar', W / 2, H * 0.83);
   }
   function size() {
     W = arch.clientWidth; H = arch.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = W * dpr; cv.height = H * dpr; night.width = W * dpr; night.height = H * dpr;
-    ink.width = glow.width = Math.ceil(W * SC); ink.height = glow.height = Math.ceil(H * SC);
+    ink.width = Math.ceil(W * SC); ink.height = Math.ceil(H * SC);
     drawNight();
   }
   function stamp(x, y, r) {
     ictx.drawImage(brush, (x - r) * SC, (y - r) * SC, r * 2 * SC, r * 2 * SC);
-    gctx.drawImage(gbrush, (x - r * 1.9) * SC, (y - r * 1.9) * SC, r * 3.8 * SC, r * 3.8 * SC);
   }
   function move(x, y) {
     if (last) {
@@ -219,8 +174,7 @@ function initInk() {
     if (!active) { prev = now; return requestAnimationFrame(frame); }
     const dt = Math.min(64, now - prev); prev = now;
     ictx.globalCompositeOperation = 'destination-out'; ictx.fillStyle = `rgba(0,0,0,${1 - Math.pow(0.9965, dt / 16.7)})`; ictx.fillRect(0, 0, ink.width, ink.height);
-    gctx.globalCompositeOperation = 'destination-out'; gctx.fillStyle = `rgba(0,0,0,${1 - Math.pow(0.985, dt / 16.7)})`; gctx.fillRect(0, 0, glow.width, glow.height);
-    ictx.globalCompositeOperation = 'source-over'; gctx.globalCompositeOperation = 'source-over';
+    ictx.globalCompositeOperation = 'source-over';
     if (!user) {   // a scripted sweep teaches the gesture, then the visitor takes over
       const k = (now - t0 - 900) / 3400;
       if (k > 0 && k < 1) move(W * (0.5 + 0.3 * Math.sin(k * 6.28 * 1.1 + 0.6)), H * (0.28 + 0.5 * k + 0.1 * Math.sin(k * 6.28 * 2)));
@@ -229,7 +183,6 @@ function initInk() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H);
     ctx.drawImage(night, 0, 0, W, H);
     ctx.globalCompositeOperation = 'destination-out'; for (let k = 0; k < 3; k++) ctx.drawImage(ink, 0, 0, W, H);   // three passes: the erase turns solid, the edge stays soft
-    ctx.globalCompositeOperation = 'destination-over'; ctx.globalAlpha = 0.6; ctx.drawImage(glow, 0, 0, W, H);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     requestAnimationFrame(frame);
   }
@@ -246,14 +199,14 @@ function initDust() {
   function build() {
     dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
     const off = document.createElement('canvas'); off.width = W; off.height = H; const o = off.getContext('2d');
-    let fs = H * 0.95; o.font = `${fs}px "Rozha One"`; const tw = o.measureText('₹650').width; if (tw > W * 0.92) { fs *= (W * 0.92) / tw; o.font = `${fs}px "Rozha One"`; }
+    let fs = H * 0.95; o.font = `${fs}px "Instrument Serif"`; const tw = o.measureText('₹650').width; if (tw > W * 0.92) { fs *= (W * 0.92) / tw; o.font = `${fs}px "Instrument Serif"`; }
     o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillStyle = '#fff'; o.fillText('₹650', W / 2, H * 0.54);
     const d = o.getImageData(0, 0, W, H).data, step = W < 520 ? 5 : 4; P = [];
     let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
       if (d[(y * W + x) * 4 + 3] > 140) {
         const a = rnd() * 6.28, r = 40 + rnd() * 380;
-        P.push({ hx: x, hy: y, sx: rnd() * W, sy: rnd() * H, ex: Math.cos(a - 0.5) * r + 160 + rnd() * 280, ey: Math.sin(a - 0.5) * r * 0.6 - 120 - rnd() * 160, s: 1.6 + rnd() * 2.2, ph: rnd() * 6.28, c: `hsl(${34 + (y / H) * 16},100%,${56 + rnd() * 14}%)` });
+        P.push({ hx: x, hy: y, sx: rnd() * W, sy: rnd() * H, ex: Math.cos(a - 0.5) * r + 160 + rnd() * 280, ey: Math.sin(a - 0.5) * r * 0.6 - 120 - rnd() * 160, s: 1.6 + rnd() * 2.2, ph: rnd() * 6.28, c: `hsl(0,0%,${72 + rnd() * 24}%)` });
       }
     }
   }
@@ -309,7 +262,7 @@ function initListen(data) {
     for (let i = 0; i < n; i++) {
       const amp = on ? 0.14 + 0.86 * lvl * Math.abs(Math.sin(t * 9 + i * 0.7) * Math.cos(t * 4.3 + i * 1.3)) : 0.06;
       const bh = Math.max(3, amp * h * 0.95);
-      c.fillStyle = on ? (party.classList.contains('ai') ? '#FFB52E' : '#F4EEDB') : 'rgba(244,238,219,.22)';
+      c.fillStyle = on ? (party.classList.contains('ai') ? '#CCFF3D' : '#FFFFFF') : 'rgba(255,255,255,.22)';
       c.beginPath(); c.roundRect ? c.roundRect(i * bw + 2, (h - bh) / 2, bw - 5, bh, 3) : c.rect(i * bw + 2, (h - bh) / 2, bw - 5, bh); c.fill();
     }
   };
@@ -393,7 +346,7 @@ function boot() {
   setLang(pickLang(), false);
   if (CONFIG.CONTACT_URL) { const c = $('#cta-contact'); c.href = CONFIG.CONTACT_URL; c.hidden = false; }
   initRing(); setLang(LANG, false);
-  initStars(); initReveal(); initHow(); initCounters();
+  initReveal(); initHow(); initCounters();
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { initInk(); initDust(); });
   fetch('data/call.json').then((r) => r.json()).then(initListen).catch(() => { $('#listen').hidden = true; });
 }
