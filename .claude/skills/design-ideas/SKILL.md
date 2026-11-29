@@ -5,7 +5,7 @@ description: A library of visual and interaction ideas for websites, videos and 
 
 # Design ideas: search first, then build
 
-The library is `library.md` in this folder (10 web and video effects, the "AI slop" test, and a listicle reel format). Reference frames are in `refs/`. Each idea says where it was seen, what the source said, how to build it for the web, how to translate it into a Remotion video or reel, and how it could fit Munshi.
+The library is `library.md` in this folder: 10 web and video effects (E01 to E10), the "AI slop" test, a listicle reel format, and 24 designs with their image, video and "vibe-code" prompts from Marina Budarina's collection (patterns P01 to P08). Reference frames are in `refs/`. Each idea says where it was seen, what the source said, how to build it for the web, how to translate it into a Remotion video or reel, and how it could fit Munshi.
 
 ## The rule (every time)
 When asked to create a website, landing page, section, web animation, video, reel, ad or motion piece, even a small one, do this before writing code:
@@ -28,6 +28,19 @@ When asked to create a website, landing page, section, web animation, video, ree
 | Transitions in a video | E01, E06, E07, E05 |
 | Show AI doing the work | E10 |
 | Educational list reel | R01 |
+| One premium hero that runs on ordinary hardware | P02 cursor- or scroll-scrubbed video, P03 spotlight reveal, E08 |
+| A dark product-launch page | P07 (with P02 for the video background) |
+| Build a complex interactive without getting mush | P04 staged prompts |
+| Turn a screenshot into a coded screen (our app screens) | P05 |
+| Brief an image or video generator, or plan b-roll | P06 (then P01 to use the asset) |
+
+## Using the prompt collection (P01 to P08, D01 to D24)
+- **Source:** Marina Budarina's curated prompts, https://budarina.design/prompts. Credit her when you quote or adapt a prompt.
+- **The repo is public, so it holds summaries, not her prompts.** To read the full prompt of a design, run `python3 .claude/skills/design-ideas/fetch_budarina_prompts.py` (add `--images` for the pictures). It writes to `~/.claude/design-ideas-cache/budarina/` (outside the repo) and needs the hosts `budarina.design` and `framerusercontent.com`, which are on the environment's allowlist. Never paste those prompts into repo files; quote only a short line if you must.
+- **Vibe-code prompts** (D04, D05, D08, D13, D14, D16, D18, D24) can be adapted and used straight away to build a page: rewrite them for the Munshi brand and claims, keep the structure (for example P03 is one HTML file with two image files to swap).
+- **Image and video prompts** (P06) are briefs for generators we do not have here (the prompts name Nano Banana Pro, Seedance 2.0, Grok). Use them to write briefs for tools the user has, or build the equivalent clip with Remotion (P01).
+- **People in AI images:** realistic AI people need the platform's AI label; never imitate a real person; an "identity anchor" on a real person needs their consent.
+- **Do not copy** her designs, subjects or compositions; use the techniques (reveal, scrub, staging, anatomy, structure) with our own subjects.
 
 ## Munshi defaults
 - **The owner app (the PWA at `/assistant/`)** runs on mid and low-end phones: no WebGL there. Subtle CSS only (E08 is fine). The app must stay fast and usable first.
@@ -48,6 +61,7 @@ When asked to create a website, landing page, section, web animation, video, ree
 - No text under Instagram's bottom 270 px or top 250 px.
 
 ## Adding new ideas
+(The repo is public: for third-party prompts or articles write your own summary with credit and a link; do not paste the full text. If the source is a page you will need again, add a small fetch script like `fetch_budarina_prompts.py` that caches outside the repo.)
 When the user shares new inspiration (video, screenshots, links, a site):
 1. Read it fully: for a video, frames about every 2 s plus the caption strip about every 0.6 s; for sites, the page and a screenshot. Say what could not be read.
 2. Add entries with the next id (E11, E12, ...) in the same format: id, tags, seen, **[source]** wording, why not slop, build, video, use/avoid, Munshi fit. Mark what came from the source and what are your own notes.
@@ -55,4 +69,5 @@ When the user shares new inspiration (video, screenshots, links, a site):
 4. Keep the two copies identical (`.claude/skills/design-ideas/` in the repo and `/root/.claude/skills/design-ideas/`), commit and push.
 
 ## Sources log
+- 2026-11-29: Marina Budarina's "Curated Collection of Prompts" (https://budarina.design/prompts), 24 designs: D01 to D24 and P01 to P08. Read from the page's embedded data (the prompts are not visible on the page, only behind each copy button) and the design images. The web-fetch tool and a direct fetch needed the two hosts added to the environment allowlist first. The page also advertises a paid web-design eBook; it was not read or used.
 - 2026-11-29: "10 website effects that don't feel like AI slop" (a creator reel, 58 s): E01 to E10, M01, R01. Audio not transcribed; captions read at 0.6 s steps; sites named only where visible on screen; the creator's promised link list ("Comment SITES") was not received.
