@@ -1,57 +1,52 @@
-// Today's orders: a dedicated screen showing orders extracted from calls.
+// Orders Munshi noted from calls: what was asked for, when and where, with one tap to call the person back.
 import { h, mount } from '/lab/ui.js';
 import { A } from '../net.js';
-import { t, getLang, clock } from '../i18n.js';
+import { t, clock, dayLabel } from '../i18n.js';
 import { icon, toast, telLink } from '../kit.js';
 import { go } from '../shell.js';
 
+const RANGES = [['today', ['आज', 'Today']], ['7d', ['7 दिन', '7 days']]];
+const phoneOf = (p) => (p && /^\+?\d{6,}$/.test(p.replace(/\s/g, '')) ? p.replace(/\s/g, '') : null);
+const itemText = (i) => [i.qty_n, i.unit, i.name].filter((x) => x !== null && x !== undefined && x !== '').join(' ');
+
 export async function render(root) {
-  let calls = [];
+  let range = 'today'; let rows = []; let loaded = false;
   const body = h('div', { class: 'scroll' });
 
   async function fetchOrders() {
-    try {
-      const data = await A(`/calls?category=order&range=today&lang=${getLang()}`);
-      calls = (data.calls || data.rows || []).filter((c) => c.category === 'order' || (c.order && c.order.items && c.order.items.length));
-    } catch {
-      try {
-        const data = await A(`/people?tab=all&range=today&lang=${getLang()}`);
-        calls = (data.rows || []).filter((r) => r.summary && /order|ऑर्डर|आटा|चीनी|चावल|kg|किलो|packet/i.test(r.summary));
-      } catch (e) { toast(e.message, { bad: true }); }
-    }
-    draw();
+    try { rows = (await A(`/orders?range=${range}`)).orders; }
+    catch (e) { toast(e.message, { bad: true }); }
+    loaded = true; draw();
+  }
+
+  function card(r) {
+    const phone = phoneOf(r.phone);
+    const when = [r.mode === 'delivery' ? t(['डिलीवरी', 'Delivery']) : r.mode === 'pickup' ? t(['लेने आएँगे', 'Pickup']) : '', r.when].filter(Boolean).join(' · ');
+    return h('div', { class: 'ordercard' + (r.reviewed ? '' : ' open') },
+      h('button', { class: 'oc-top', onclick: () => go(`#/thread/${encodeURIComponent(r.key)}`) },
+        h('div', { class: 'oc-name' }, h('b', {}, r.name), h('span', {}, r.days_ago > 0 ? dayLabel(r.days_ago) : clock(r.at))),
+        r.items.length ? h('ul', { class: 'oc-items' }, ...r.items.map((i) => h('li', {}, itemText(i)))) : h('p', { class: 'oc-sum' }, r.summary),
+        when || r.address ? h('div', { class: 'oc-meta' }, when ? h('span', {}, when) : null, r.address ? h('span', {}, r.address) : null) : null),
+      h('div', { class: 'oc-act' },
+        phone ? h('a', { class: 'pill-btn', href: telLink(phone) }, icon('phone', 20), ' ' + t(['कॉल करें', 'Call back'])) : null,
+        h('button', { class: 'pill-btn quiet', onclick: () => go(`#/thread/${encodeURIComponent(r.key)}`) }, t(['खोलें', 'Open']))));
   }
 
   function draw() {
     mount(body,
-      h('div', { style: 'margin:8px 0 12px;font-size:14px;color:var(--muted)' },
-        calls.length ? t([`${calls.length} ऑर्डर मिले`, `${calls.length} orders found`]) : ''),
-      calls.length === 0
-        ? h('div', { class: 'empty' },
-            h('div', { class: 'ring' }, icon('check', 32)),
-            h('b', {}, t(['कोई ऑर्डर नहीं', 'No orders today'])),
-            h('p', {}, t(['जब कोई ऑर्डर की कॉल आएगी, यहाँ दिखेगा।', 'When someone calls to order, it will show here.'])))
-        : h('div', { class: 'list' }, ...calls.map((r) => {
-            const name = r.caller_name || r.name || r.caller_number || t(['अनजान', 'Unknown']);
-            const phone = r.caller_number || (r.key && /^\d/.test(r.key) ? r.key : null);
-            const key = r.key || phone || `call:${r.id}`;
-            const items = r.order && r.order.items ? r.order.items.map((i) => [i.name, i.qty_n, i.unit].filter(Boolean).join(' ')).join(', ') : '';
-            return h('button', { class: 'person', onclick: () => go(`#/thread/${encodeURIComponent(key)}`) },
-              h('div', { class: 'av' }, (name || '?')[0]),
-              h('div', { class: 'pmain' },
-                h('div', { class: 'prow' },
-                  h('div', { class: 'pname' }, name),
-                  h('span', { class: 'ptime' }, clock(r.at || r.started_at))),
-                h('div', { class: 'pask' }, items || r.summary)),
-              phone ? h('a', { class: 'mini-call', href: telLink(phone), onclick: (e) => e.stopPropagation(), 'aria-label': t(['कॉल', 'Call']) }, icon('phone', 20)) : null);
-          }))
-    );
+      h('div', { class: 'seg', role: 'tablist' }, ...RANGES.map(([k, l]) => h('button', { class: range === k ? 'on' : '', role: 'tab', 'aria-selected': String(range === k), onclick: () => { range = k; loaded = false; draw(); fetchOrders(); } }, t(l)))),
+      !loaded ? h('div', { class: 'spin' }, t(['देख रहे हैं…', 'Loading…']))
+        : rows.length === 0 ? h('div', { class: 'empty' }, h('div', { class: 'ring' }, icon('check', 32)), h('b', {}, range === 'today' ? t(['आज कोई ऑर्डर नहीं', 'No orders today']) : t(['7 दिन में कोई ऑर्डर नहीं', 'No orders in 7 days'])),
+          h('p', {}, t(['जब कोई ऑर्डर की कॉल आएगी, Munshi यहाँ लिख देगा।', 'When someone calls to order, Munshi will write it here.'])),
+          range === 'today' ? h('button', { class: 'link', onclick: () => { range = '7d'; loaded = false; draw(); fetchOrders(); } }, t(['पिछले 7 दिन देखें', 'See the last 7 days'])) : null)
+          : h('div', { class: 'orders' }, h('div', { class: 'lead', style: 'margin:12px 0 8px' }, t([`${rows.length} ऑर्डर`, `${rows.length} order${rows.length === 1 ? '' : 's'}`])), ...rows.map(card)));
   }
 
   mount(root, h('div', { class: 'col' },
     h('div', { class: 'sub-top' },
       h('button', { class: 'btn-ic', 'aria-label': t(['वापस', 'Back']), onclick: () => go('#/calls') }, icon('back', 28)),
-      h('h1', {}, t(['आज के ऑर्डर', "Today's orders"]))),
+      h('h1', {}, t(['ऑर्डर', 'Orders']))),
     body));
+  draw();
   await fetchOrders();
 }

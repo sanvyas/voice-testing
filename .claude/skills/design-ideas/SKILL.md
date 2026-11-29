@@ -5,6 +5,9 @@ description: A library of visual and interaction ideas for websites, videos and 
 
 # Design ideas: search first, then build
 
+> For the thinking process (situation first, references to principles, type/colour/motion system, render-review-fix loop, honesty rules, app UX), use the `premium-design-process` skill together with this library. This library holds effects; that skill decides what to do and why.
+
+
 The library is `library.md` in this folder: 10 web and video effects (E01 to E10), the "AI slop" test, a listicle reel format, and 24 designs with their image, video and "vibe-code" prompts from Marina Budarina's collection (patterns P01 to P08). Reference frames are in `refs/`. Each idea says where it was seen, what the source said, how to build it for the web, how to translate it into a Remotion video or reel, and how it could fit Munshi.
 
 ## The rule (every time)

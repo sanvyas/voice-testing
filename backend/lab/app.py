@@ -54,8 +54,8 @@ CSP = (
     "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 )
 
-# The assistant app uses Google Fonts (Inter, Space Grotesk); everything else stays on this server.
-ASSISTANT_CSP = CSP.replace("style-src 'self';", "style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com;")
+# The owner app serves its own font (Anek Devanagari); the operator portal still loads Google Fonts. Everything else stays on this server.
+ASSISTANT_CSP = CSP.replace("style-src 'self';", "style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;")
 
 
 @asynccontextmanager

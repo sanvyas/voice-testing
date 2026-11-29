@@ -64,7 +64,7 @@ export function showLogin() {
       if (state.step === 'phone') {
         const phone = h('input', { type: 'tel', inputmode: 'numeric', autocomplete: 'tel-national', maxlength: 14, value: state.phone, placeholder: '98765 43210', 'aria-label': t(['मोबाइल नंबर', 'Mobile number']), oninput: (e) => { state.phone = e.target.value; }, onkeydown: (e) => { if (e.key === 'Enter') sendCode(); } });
         const agree = h('input', { type: 'checkbox', checked: state.agree, id: 'agree', onchange: (e) => { state.agree = e.target.checked; } });
-        body = [h('h1', {}, t(['अपना नंबर डालें', 'Enter your number'])), h('p', {}, t(['हम आपको SMS से 6 अंकों का कोड भेजेंगे।', 'We will send you a 6-digit code by SMS.'])),
+        body = [h('p', { class: 'login-value' }, t(['आप busy हों, तो Munshi आपकी कॉल उठाता है और ऑर्डर लिख लेता है।', 'When you are busy, Munshi answers your calls and writes down the order.'])), h('h1', {}, t(['अपना नंबर डालें', 'Enter your number'])), h('p', {}, t(['हम आपको SMS से 6 अंकों का कोड भेजेंगे।', 'We will send you a 6-digit code by SMS.'])),
           h('label', { class: 'phone' }, h('span', {}, '+91'), phone), err,
           h('label', { class: 'agree', for: 'agree' }, agree, h('span', {}, t(['मैं ', 'I agree to the ']), h('a', { href: '/legal/terms', target: '_blank', rel: 'noopener' }, t(['शर्तों', 'Terms'])), t([' और ', ' and ']), h('a', { href: '/legal/privacy', target: '_blank', rel: 'noopener' }, t(['प्राइवेसी नीति', 'Privacy Policy'])), t([' से सहमत हूँ', '']))),
           h('button', { class: 'big', disabled: state.busy, onclick: sendCode }, state.busy ? t(['भेज रहे हैं…', 'Sending…']) : t(['कोड भेजें', 'Send code'])),
@@ -89,7 +89,7 @@ export function showLogin() {
         queueMicrotask(() => { field.focus(); });
       }
       mount(root, h('div', { class: 'login-card' }, h('div', { class: 'login-top' }, h('div', { class: 'login-brand' }, Logo(40), h('b', {}, 'Munshi')), lang),
-        h('div', { class: 'login-body' }, ...body), h('div', { class: 'login-foot' }, t(['आपका AI सहायक, जब आप कॉल न उठा पाएँ', 'Your AI assistant for the calls you cannot take']))));
+        h('div', { class: 'login-body' }, ...body), h('div', { class: 'login-foot' }, t(['Munshi हर कॉल में बताता है कि वह AI है।', 'Munshi tells every caller that it is an AI.']))));
     }
     draw();
   });

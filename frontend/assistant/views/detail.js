@@ -48,7 +48,7 @@ export async function render(root, { param }) {
   const dial = c.caller_number || c.callback_number;
   mount(root, h('div', { class: 'col' },
     h('div', { class: 'sub-top', style: 'padding-bottom:4px' }, h('button', { class: 'btn-ic', 'aria-label': t(['वापस', 'Back']), onclick: () => go(`#/thread/${encodeURIComponent(phoneKey)}`) }, icon('back', 28)),
-      h('div', { style: 'flex:1;min-width:0' }, h('div', { class: 'hd', style: 'font:700 20px/1.3 \'Space Grotesk\',\'Noto Sans Devanagari\'' }, name), h('div', { style: 'font-size:13px;color:var(--muted)' }, `${dayLabel(days)} · ${clock(c.started_at)} · ${duration(c.duration_s)}`))),
+      h('div', { style: 'flex:1;min-width:0' }, h('div', { class: 'hd', style: 'font:700 20px/1.3 var(--f)' }, name), h('div', { style: 'font-size:13px;color:var(--muted)' }, `${dayLabel(days)} · ${clock(c.started_at)} · ${duration(c.duration_s)}`))),
     body,
     h('div', { class: 'bar' }, dial ? h('a', { class: 'big', href: telLink(dial) }, icon('phone', 24), t(['कॉल करें', 'Call back'])) : null,
       h('div', { class: 'acts' }, h('button', { class: 'act', onclick: () => go(`#/thread/${encodeURIComponent(phoneKey)}`) }, icon('chat', 20), t(['संदेश', 'Messages'])),

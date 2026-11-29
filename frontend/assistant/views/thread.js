@@ -43,7 +43,7 @@ export async function render(root, { param }) {
   }
   function drawComposerParts() {
     const pending = data.pending.length > 0;
-    mount(pendEl, pending ? h('div', { class: 'pendrow' }, h('b', {}, '! ' + t(['जवाब बाकी: ', 'Reply needed: ']) + (data.ask || t(['जवाब', 'reply']))),
+    mount(pendEl, pending ? h('div', { class: 'pendrow' }, h('b', {}, '! ' + (data.ask ? t(['जवाब बाकी: ', 'Reply needed: ']) + data.ask : t(['जवाब बाकी', 'Reply needed']))),
       h('button', { class: 'link', style: 'min-height:44px;padding:0 4px 0 8px;font-size:14px', onclick: markDone }, icon('check', 20), t(['हो गया', 'Done']))) : null);
     mount(chipsEl, pending && data.chips.length ? h('div', { class: 'chips' }, ...data.chips.map((c) => h('button', { class: 'rchip', onclick: () => setText((text ? text + ' ' : '') + c.text) }, '+ ' + c.label))) : null);
   }

@@ -1,8 +1,10 @@
-const CACHE = 'munshi-v1';
+const CACHE = 'munshi-v2';
 const PRECACHE = [
   '/assistant/',
   '/assistant/app.js',
   '/assistant/app.css',
+  '/assistant/fonts/anek-devanagari-400-700.woff2',
+  '/assistant/fonts/anek-latin-400-700.woff2',
   '/assistant/shell.js',
   '/assistant/kit.js',
   '/assistant/net.js',

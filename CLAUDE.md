@@ -9,6 +9,9 @@ When the user shares a social media link (Instagram, TikTok, YouTube, X, LinkedI
 
 **Making reels or ads for Munshi:** use the `reel-craft` skill first (what seven real reels do, building blocks, checklist, what not to copy). Examples must be labelled उदाहरण; Munshi says it is an AI.
 
+## Making anything look premium or easy to use (web, app, video)
+When the user asks to design, redesign, polish, "make it premium", fix colours, fonts or transitions, or make the app UI/UX friendlier, **use the `premium-design-process` skill first** (situation first, references to principles, one type/colour/motion system, render-review-fix loop with objective checks, honesty rules; `reference/app-ux-principles.md` for the owner app). Then use `design-ideas` for effects and `reel-craft` for reels.
+
 ## Building any website, video or reel
 Every time the user asks to create or restyle a website, landing page, page section, web animation, video, reel, ad or motion piece, **first use the `design-ideas` skill**: search its library (`.claude/skills/design-ideas/library.md`), shortlist the best ideas for the brief, tell the user in a few lines which ones you chose and why (and which you skipped), then build. When the user shares new design inspiration (a video, screenshots, links), read it fully and add it to that library. For reels also follow `reel-craft`.
 

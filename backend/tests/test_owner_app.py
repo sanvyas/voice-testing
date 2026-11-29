@@ -319,3 +319,16 @@ def test_the_owners_language_is_saved_and_notes_are_ready_when_the_call_ends(cli
     n = fake.calls
     assert client.get(f"{API}/calls/{cid}", params={"lang": "hi"}).json()["ask"] == "रेट और डिलीवरी का समय" and fake.calls == n
     assert client.put(f"{API}/profile", json={"business_name": "X", "owner_name": "Y", "ui_lang": "fr"}).status_code == 422
+
+
+def test_orders_lists_what_each_caller_asked_for(client, ai):
+    """The home screen counts orders and links to them, so the list has to show the same ones, with their items."""
+    profile(client, mode="board")
+    make_call(client, ai, "98765 43210", RICH)
+    home = client.get(f"{API}/people?tab=all").json()
+    got = client.get(f"{API}/orders").json()
+    assert got["count"] == home["today"]["orders"] == 1
+    o = got["orders"][0]
+    assert o["name"] == "Sunil" and [i["name"] for i in o["items"]] == ["atta", "sugar"] and o["mode"] == "delivery" and o["when"] == "tomorrow morning" and o["phone"].endswith("43210")
+    assert client.get(f"{API}/orders?range=7d").json()["count"] == 1
+    assert client.get(f"{API}/orders?range=forever").status_code == 422

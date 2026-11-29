@@ -22,10 +22,8 @@ const P = {
 };
 export const icon = (name, size = 24) => svg('svg', { viewBox: '0 0 24 24', width: size, height: size, class: 'ic', 'aria-hidden': 'true' }, svg('path', { d: P[name] || P.check }));
 
-export const Logo = (size = 34) => h('div', { style: `width:${size}px;height:${size}px;position:relative;flex:none` },
-  h('div', { style: `position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:#0B7A5B;transform:scale(${size / 40});transform-origin:0 0` },
-    h('div', { style: "position:absolute;left:7px;top:8px;width:26px;height:22px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;font:700 16px/1 'Noto Sans Devanagari',sans-serif;color:#0B7A5B;padding-top:2px;box-sizing:border-box" }, 'म'),
-    h('div', { style: 'position:absolute;left:11px;top:25px;width:8px;height:8px;background:#fff;transform:rotate(45deg);border-radius:1px' })));
+/** The mark: a rounded square holding the Devanagari म. Ink with a light glyph in the light theme, lime with an ink glyph in the dark theme. */
+export const Logo = (size = 34) => h('div', { class: 'mark', 'aria-hidden': 'true', style: `width:${size}px;height:${size}px;font-size:${Math.round(size * 0.6)}px` }, 'म');
 
 const app = () => document.getElementById('app');
 let toastTimer = null;

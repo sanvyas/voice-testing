@@ -84,6 +84,20 @@ def people(session: Session, tab: str = "need", q: str = "", rng: str = "any") -
             "today": {"handled": len(today), "orders": sum(1 for c in today if ((c.meta or {}).get("order") or {}).get("items") or c.category == "order")}}
 
 
+def orders(session: Session, rng: str = "today") -> dict:
+    """The calls that carried an order, newest first: what was asked for, when, and where. The same test as the home screen's order count."""
+    names = _contact_names(session)
+    limit = {"today": 0, "7d": 7}.get(rng, 0)
+    out = []
+    for c in _calls(session):
+        o = (c.meta or {}).get("order") or {}
+        if not (o.get("items") or c.category == "order") or _days_ago(c.started_at) > limit:
+            continue
+        out.append({"id": c.id, "key": c.caller_number or f"call:{c.id}", "phone": c.caller_number, "name": _display_name(c, names), "summary": c.summary, "at": iso(c.started_at),
+                    "days_ago": _days_ago(c.started_at), "reviewed": c.reviewed, "items": o.get("items") or [], "mode": o.get("mode") or "", "when": o.get("when") or "", "address": o.get("address") or ""})
+    return {"range": rng, "count": len(out), "orders": out}
+
+
 # --- the thread with one person ------------------------------------------------------------
 
 _UNIT = {"kg": "kg", "kgs": "kg", "kilo": "kg", "किलो": "kg", "litre": "l", "liter": "l", "ltr": "l", "l": "l", "लीटर": "l", "piece": "pc", "pcs": "pc", "pc": "pc", "packet": "packet", "packets": "packet", "पैकेट": "packet", "dozen": "dozen", "दर्जन": "dozen"}

@@ -122,6 +122,12 @@ async def get_people(tab: str = Query("need", pattern="^(need|good|spam|all)$"),
     return await translate.localize_people(data, lang) if lang else data
 
 
+@router.get("/orders")
+async def get_orders(range: str = Query("today", pattern="^(today|7d)$")):
+    """Orders Munshi noted from calls (the home screen's order count opens this)."""
+    return await run_db(lambda s: people.orders(s, range))
+
+
 @router.get("/thread")
 async def get_thread(phone: str = Query(min_length=1, max_length=40), lang: str | None = LANG):
     data = await run_db(lambda s: people.thread(s, phone))

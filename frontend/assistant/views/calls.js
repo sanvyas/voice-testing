@@ -7,6 +7,7 @@ import { shell, setBadge, saveProfile, go, setupDone } from '../shell.js';
 
 const TABS = [['need', ['आपकी ज़रूरत', 'Needs you']], ['good', ['जानने लायक', 'Good to know']], ['spam', ['काम की नहीं', 'Not worth it']], ['all', ['सब', 'All']]];
 const RANGES = [['any', ['सब दिन', 'All time']], ['today', ['आज', 'Today']], ['7d', ['7 दिन', '7 days']], ['30d', ['30 दिन', '30 days']]];
+const phoneOf = (key) => (key && /^\+?\d{6,}$/.test(key) ? key : null);
 const cacheKey = (tab) => `munshi.people.${getLang()}.${tab}`;
 const readCache = (tab) => { try { return JSON.parse(localStorage.getItem(cacheKey(tab)) || 'null'); } catch { return null; } };
 const writeCache = (tab, data) => { try { localStorage.setItem(cacheKey(tab), JSON.stringify(data)); } catch { /* storage blocked */ } };
@@ -14,12 +15,26 @@ const writeCache = (tab, data) => { try { localStorage.setItem(cacheKey(tab), JS
 export async function render(root, { query }) {
   let tab = TABS.some(([k]) => k === query.get('tab')) ? query.get('tab') : 'need';
   let q = ''; let range = 'any'; let open = false; let data = null; let timer = null; let alive = true;
-  const head = h('div', { class: 'top' }); const tabs = h('div', { class: 'tabs', role: 'tablist' }); const body = h('div', { class: 'scroll' }); const panel = h('div'); const list = h('div'); const sum = h('div', { class: 'sumrow' });
+  const head = h('div', { class: 'top' }); const setupBox = h('div'); const tabs = h('div', { class: 'tabs', role: 'tablist' }); const body = h('div', { class: 'scroll' }); const panel = h('div'); const list = h('div'); const sum = h('div', { class: 'sumrow' });
 
   function drawHead() {
     const state = !setupDone() ? 'setup' : shell.profile.assistant_on ? 'on' : 'off';
     const label = { on: t(['Munshi चालू', 'Munshi ON']), off: t(['Munshi बंद', 'Munshi OFF']), setup: t(['सेटअप बाकी', 'Finish setup']) }[state];
-    mount(head, h('div', { class: 'brand' }, Logo(34), 'Munshi'), h('button', { class: `chip ${state}`, onclick: () => statusSheet(state) }, h('i'), label));
+    mount(head, h('div', { class: 'brand' }, Logo(34), 'Munshi'), state === 'setup' ? null : h('button', { class: `chip ${state}`, onclick: () => statusSheet(state) }, h('i'), label));
+    drawSetup(state);
+  }
+  /** Until the forwarding code is dialled Munshi answers nothing, so that step is the most important thing on the screen. */
+  function drawSetup(state) {
+    if (state !== 'setup') return mount(setupBox, null);
+    const p = shell.profile;
+    const done = [!!(p.business_name && p.owner_name), !!p.address, !!(p.open && p.close), (p.languages || []).length > 0, !!p.forwarding_done].filter(Boolean).length;
+    const lastStep = done >= 4 && !p.forwarding_done;
+    mount(setupBox, h('button', { class: 'setupcard', onclick: () => go('#/setup') },
+      h('div', { class: 'sc-main' },
+        h('b', {}, lastStep ? t(['आख़िरी कदम: Munshi चालू करें', 'Last step: switch Munshi on']) : t(['दुकान का सेटअप पूरा करें', 'Finish your shop setup'])),
+        h('span', {}, lastStep ? t(['फ़ोन में एक कोड डायल करें। तब Munshi आपकी कॉल उठाएगा।', 'Dial one code on your phone. Then Munshi will answer your calls.']) : t([`${done} / 5 पूरे। तब तक Munshi कॉल नहीं उठाएगा।`, `${done} of 5 done. Until then Munshi will not answer calls.`])),
+        h('i', { class: 'sc-bar', 'aria-hidden': 'true' }, h('u', { style: `width:${done * 20}%` }))),
+      h('span', { class: 'sc-go' }, icon('next', 26))));
   }
   function statusSheet(state) {
     const on = shell.profile.assistant_on;
@@ -43,7 +58,7 @@ export async function render(root, { query }) {
     mount(panel, open ? h('div', { class: 'filters' }, input, h('div', { class: 'ranges' }, ...RANGES.map(([k, l]) => h('button', { class: 'range' + (range === k ? ' on' : ''), onclick: () => { range = k; drawPanel(); fetchList(); } }, t(l))))) : null);
   }
   function showActions(r) {
-    const phone = r.key && /^\d/.test(r.key) ? r.key : null;
+    const phone = phoneOf(r.key);
     sheet(r.name, (close) => [
       phone ? h('button', { class: 'opt', onclick: () => { close(); location.href = telLink(phone); } }, h('i', {}, icon('phone')), t(['कॉल करें', 'Call back'])) : null,
       h('button', { class: 'opt', onclick: () => { close(); go(`#/thread/${encodeURIComponent(r.key)}`); } }, h('i', {}, icon('chat')), t(['बातचीत देखें', 'View messages'])),
@@ -59,11 +74,15 @@ export async function render(root, { query }) {
     const none = tab === 'need' && !filterActive() ? [t(['कुछ बाकी नहीं', 'Nothing pending']), t(['सारे कॉल-बैक हो चुके हैं। पुरानी कॉल “सब” में देखें।', 'All call-backs are done. See older calls under All.'])]
       : data && data.people === 0 && !filterActive() ? [t(['अभी कोई कॉल नहीं', 'No calls yet']), t(['जब आप कॉल नहीं उठाएँगे, Munshi यहाँ लिख देगा।', 'When you miss a call, Munshi will write it here.'])]
         : [t(['कोई कॉल नहीं मिली', 'No calls found']), t(['खोज या तारीख बदलकर देखें।', 'Try changing the search or dates.'])];
-    mount(list, empty ? h('div', { class: 'empty' }, h('div', { class: 'ring' }, icon('check', 32)), h('b', {}, none[0]), h('p', {}, none[1]))
+    const first = !!(data && data.people === 0 && !filterActive());
+    mount(list, empty ? h('div', { class: 'empty' }, h('div', { class: 'ring' }, icon(first ? 'phone' : 'check', 32)), h('b', {}, none[0]), h('p', {}, none[1]),
+      first ? h('button', { class: 'big inline', onclick: () => go('#/try') }, icon('phone', 22), t(['Munshi को आज़माएँ', 'Try Munshi now']))
+        : tab === 'need' && !filterActive() ? h('button', { class: 'link', onclick: () => { tab = 'all'; history.replaceState(null, '', '#/calls?tab=all'); drawTabs(); fetchList(); } }, t(['सब कॉल देखें', 'See all calls'])) : null)
       : h('div', { class: 'list' }, ...rows.map((r) => {
         const wait = r.pending > 0;
+        const phone = phoneOf(r.key);
         let pt = null;
-        return h('button', { class: 'person' + (wait ? ' wait' : ''),
+        const person = h('button', { class: 'person' + (wait ? ' wait' : ''),
           onclick: () => go(`#/thread/${encodeURIComponent(r.key)}`),
           oncontextmenu: (e) => { e.preventDefault(); showActions(r); },
           ontouchstart: () => { pt = setTimeout(() => { pt = null; showActions(r); }, 500); },
@@ -73,11 +92,19 @@ export async function render(root, { query }) {
           h('div', { class: 'pmain' }, h('div', { class: 'prow' }, h('div', { class: 'pname' }, r.name, r.calls > 1 ? h('span', { class: 'ncalls' }, t([`${r.calls} कॉल`, `${r.calls} calls`])) : null),
             h('span', { class: 'ptime' }, r.days_ago > 0 ? dayLabel(r.days_ago) : clock(r.at))),
           h('div', { class: 'pask' }, r.summary), r.oldest_pending_days > 0 ? h('div', { class: 'page' }, waitingFor(r.oldest_pending_days)) : null),
-          wait ? h('span', { class: 'badge' }, String(r.pending)) : null);
+          wait && !phone ? h('span', { class: 'badge' }, String(r.pending)) : null);
+        // The most common job (call this person back) is one tap, not a hidden long-press.
+        const call = phone ? h('a', { class: 'rowcall' + (wait ? ' wait' : ''), href: telLink(phone), 'aria-label': t(['कॉल करें: ', 'Call back: ']) + r.name }, icon('phone', 22)) : null;
+        return h('div', { class: 'prow2' + (wait ? ' wait' : '') }, person, call);
       })));
   }
   const foot = h('div', { class: 'foot' });
-  function drawFoot() { const d = data && data.today; mount(foot, d && d.handled ? h('button', { class: 'link', style: 'font-size:13px;font-weight:500;color:var(--muted);min-height:auto;justify-content:center;width:100%', onclick: () => go('#/orders') }, t([`आज Munshi ने ${d.handled} कॉल संभालीं, ${d.orders} ऑर्डर नोट किए`, `Today Munshi handled ${d.handled} calls and noted ${d.orders} orders`])) : ''); }
+  function drawFoot() {
+    const d = data && data.today;
+    mount(foot, d && d.handled ? h('button', { class: 'todaycard', onclick: () => go('#/orders') },
+      h('div', { class: 'tc-main' }, h('b', {}, t([`आज Munshi ने ${d.handled} कॉल संभालीं`, `Today Munshi handled ${d.handled} call${d.handled === 1 ? '' : 's'}`])),
+        h('span', {}, d.orders ? t([`${d.orders} ऑर्डर नोट हुए · देखें`, `${d.orders} order${d.orders === 1 ? '' : 's'} noted · see them`]) : t(['कोई ऑर्डर नहीं आया', 'No orders yet today']))), icon('next', 22)) : null);
+  }
 
   async function fetchList() {
     try {
@@ -90,7 +117,7 @@ export async function render(root, { query }) {
     if (!alive) return;
     setBadge(data.pending_calls); drawTabs(); drawList(); drawFoot();
   }
-  mount(root, head, tabs, h('div', { class: 'scroll', style: 'padding-top:0' }, sum, panel, list, foot));
+  mount(root, head, setupBox, tabs, h('div', { class: 'scroll', style: 'padding-top:0' }, foot, sum, panel, list));
   drawHead(); drawTabs(); drawPanel(); drawList();
   await fetchList();
   // SSE: live-refresh when a new call comes in

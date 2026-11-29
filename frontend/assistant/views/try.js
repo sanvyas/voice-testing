@@ -21,10 +21,15 @@ export async function render(root) {
   const draw = () => {
     const ready = shell.status.ai_ready && shell.status.profile_ready;
     mount(body, h('div', { class: 'lead', style: 'font-size:15px' }, t(['अपने Munshi को कॉल करके सुनिए, और बातें लिखी हुई देखिए।', 'Call your own Munshi. Listen, and watch the words appear.'])),
+      !S.live && !S.ended && !S.reply ? h('ol', { class: 'steplist' },
+        h('li', {}, h('i', {}, '1'), h('div', {}, t(['नीचे “Munshi को कॉल करें” दबाएँ', 'Tap “Call your Munshi” below']), h('small', {}, t(['Munshi बताएगा कि वह AI है और आपकी दुकान का नाम लेगा।', 'Munshi says it is an AI and names your shop.'])))),
+        h('li', {}, h('i', {}, '2'), h('div', {}, t(['ग्राहक की तरह बोलिए', 'Speak like a customer']), h('small', {}, t(['जैसे: “5 किलो आटा चाहिए, कल सुबह।”', 'For example: “I need 5 kg atta, tomorrow morning.”'])))),
+        h('li', {}, h('i', {}, '3'), h('div', {}, t(['अंत में देखिए आपको क्या मिलेगा', 'At the end, see what you would get']), h('small', {}, t(['आपके लिए एक लाइन और ग्राहक के लिए मैसेज। यह सिर्फ़ टेस्ट है।', 'One line for you and a message for the customer. This is only a test.'])))),
+      ) : null,
       !shell.status.ai_ready ? h('div', { class: 'cardw', style: 'margin-top:12px;border-color:var(--warn)' }, t(['AI अभी जुड़ा नहीं है। Munshi टीम से कहें।', 'The AI is not connected yet. Ask the Munshi team.'])) : null,
-      shell.status.ai_ready && !shell.status.profile_ready ? h('div', { class: 'cardw', style: 'margin-top:12px;border-color:var(--warn)' }, t(['पहले दुकान और अपना नाम भरें: ', 'First add the shop name and your name: ']), h('a', { href: '#/setup', style: 'color:var(--green);font-weight:700' }, t(['सेटअप खोलें', 'Open setup']))) : null,
+      shell.status.ai_ready && !shell.status.profile_ready ? h('div', { class: 'cardw', style: 'margin-top:12px;border-color:var(--warn)' }, t(['पहले दुकान और अपना नाम भरें: ', 'First add the shop name and your name: ']), h('a', { href: '#/setup', style: 'color:var(--brand);font-weight:700' }, t(['सेटअप खोलें', 'Open setup']))) : null,
       S.live || S.ended ? h('div', { class: 'tryhead' }, h('b', {}, S.live ? h('i') : null, S.live ? t(['लाइव कॉल', 'Live call']) : t(['कॉल ख़त्म', 'Call ended'])), h('b', { class: 'hd', style: 'font-size:18px' }, mm(S.sec))) : null,
-      S.reply ? h('div', { class: 'cardw', style: 'margin-top:14px;background:#D9F5E8;white-space:pre-line' }, h('div', { style: 'font-size:12px;font-weight:700;color:var(--green);margin-bottom:4px' }, t(['कॉल करने वाले को यह मैसेज जाएगा', 'The caller would get this message'])), S.reply) : null,
+      S.reply ? h('div', { class: 'cardw', style: 'margin-top:14px;background:var(--bub-out);white-space:pre-line' }, h('div', { style: 'font-size:12px;font-weight:700;color:var(--brand);margin-bottom:4px' }, t(['कॉल करने वाले को यह मैसेज जाएगा', 'The caller would get this message'])), S.reply) : null,
       h('div', { class: 'lines' }, ...S.lines.map((m) => h('div', { class: m.w }, h('div', { class: 'w' }, m.w === 'm' ? 'Munshi' : t(['आप', 'You'])), m.text))),
       S.live && micMode ? h('div', {}, h('div', { class: 'level' }, level), h('div', { class: 'note', style: 'margin-top:6px' }, S.status)) : (S.live ? h('div', { class: 'note', style: 'margin-top:8px' }, S.status) : null),
       S.result ? h('div', { class: 'dark', style: 'margin-top:14px;border-radius:16px;padding:14px 16px' }, h('div', { class: 'k' }, t(['आपको ऐसी लाइन मिलेगी (टेस्ट)', 'You would get this line (test)'])), h('div', { class: 'v', style: 'font-size:18px' }, S.result)) : null,

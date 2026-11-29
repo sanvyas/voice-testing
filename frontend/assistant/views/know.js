@@ -28,7 +28,7 @@ export async function render(root) {
   let shop = await A('/shop'); let pending = null; let busy = '';
   const body = h('div', { class: 'scroll pad-fab' }); let alive = true; const listener = makeListener();
 
-  const still = (id) => h('button', { class: 'pill-btn warn', onclick: (e) => { e.stopPropagation(); confirm(id); } }, t(['सही है', 'Still right']));
+  const still = (id) => h('button', { class: 'pill-btn warn icon', title: t(['अब भी सही है', 'Still right']), 'aria-label': t(['अब भी सही है', 'Still right']), onclick: (e) => { e.stopPropagation(); confirm(id); } }, icon('check', 22));
   const pen = () => h('span', { class: 'pen', 'aria-hidden': 'true' }, icon('pencil', 18));
   const rateRow = (r) => h('div', { class: 'krow tap', role: 'button', tabindex: 0, 'aria-label': t(['बदलें: ', 'Edit: ']) + r.name, onclick: () => editRate(r), onkeydown: (e) => { if (e.key === 'Enter') editRate(r); } },
     h('div', { class: 'main' }, h('div', { class: 'n' }, r.name), h('div', { class: 'f' + (r.stale ? ' stale' : '') }, r.status === 'sold_out' ? t(['खत्म', 'Sold out']) : freshness(r.age_hours))),
@@ -129,6 +129,10 @@ export async function render(root) {
       return [h('p', {}, t(['पहले शीर्षक चुनें, फिर लिखें।', 'Pick a heading first, then write it.'])), chips, fields, mic ? h('div', { style: 'display:flex;align-items:center;gap:8px' }, mic, h('span', { style: 'font-size:13px;color:var(--muted)' }, t(['बोलकर भी लिखें', 'Or say it']))) : null, h('button', { class: 'primary', onclick: go }, t(['सेव करें', 'Save']))];
     });
   }
+  async function confirmAll() {
+    const ids = [...shop.rates.filter((r) => r.stale), ...shop.facts.filter((f) => f.stale)].map((x) => x.id);
+    try { for (const id of ids) shop = await A('/shop/confirm', { method: 'POST', body: { id } }); toast(t([`${ids.length} चीज़ें पक्की कीं`, `${ids.length} items confirmed`])); window.dispatchEvent(new Event('munshi-changed')); draw(); } catch (e) { toast(e.message, { bad: true }); }
+  }
   async function confirm(id) { try { shop = await A('/shop/confirm', { method: 'POST', body: { id } }); toast(t(['पक्का किया', 'Confirmed'])); draw(); } catch (e) { toast(e.message, { bad: true }); } }
 
   function pendingCard() {
@@ -150,11 +154,11 @@ export async function render(root) {
 
   function draw() {
     const staleItems = [...shop.rates.filter((r) => r.stale).map(rateRow), ...shop.facts.filter((f) => f.stale).map(factRow)];
-    const group = (title, rows, cls = '') => rows.length ? h('div', { class: 'group ' + cls }, h('h3', {}, title), h('div', { class: 'gbox' }, ...rows)) : null;
+    const group = (title, rows, cls = '', action = null) => rows.length ? h('div', { class: 'group ' + cls }, h('div', { class: 'ghead' }, h('h3', {}, title), action), h('div', { class: 'gbox' }, ...rows)) : null;
     mount(body, h('h1', { class: 'page-title' }, t(['दुकान की जानकारी', 'Shop info'])),
       h('div', { class: 'lead' }, t(['Munshi सिर्फ़ यही बोलता है। जो यहाँ नहीं है, उसपर कहेगा कि आप कॉल करेंगे।', 'Munshi says only this. For anything missing, it says you will call back.'])),
       pendingCard(),
-      group(t([`फिर से जाँचें · ${staleItems.length} पुरानी`, `Recheck · ${staleItems.length} out of date`]), staleItems, 'stale'),
+      group(t([`फिर से जाँचें · ${staleItems.length} पुरानी`, `Recheck · ${staleItems.length} out of date`]), staleItems, 'stale', staleItems.length > 1 ? h('button', { class: 'pill-btn warn', onclick: confirmAll }, icon('check', 20), t([' सब सही हैं', ' All still right'])) : null),
       group(t(['रेट', 'Rates']), shop.rates.filter((r) => !r.stale).map(rateRow)),
       group(t(['डिलीवरी', 'Delivery']), shop.facts.filter((f) => !f.stale && f.group === 'delivery').map(factRow)),
       group(t(['पता, समय और नियम', 'Address, hours and rules']), shop.facts.filter((f) => !f.stale && f.group === 'shop').map(factRow)),
