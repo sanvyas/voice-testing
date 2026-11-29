@@ -68,6 +68,15 @@ When the user shares new inspiration (video, screenshots, links, a site):
 3. Update the index table and the selection guide above; add readable reference frames to `refs/` if useful.
 4. Keep the two copies identical (`.claude/skills/design-ideas/` in the repo and `/root/.claude/skills/design-ideas/`), commit and push.
 
+## Lessons from the first full build (marketing/universe: a site and a film)
+- **The result:** a "Midnight & Marigold" identity (night-indigo cosmos, marigold ink, vermilion stamp, cream ledger paper, peacock teal; Rozha One for display, Kalam for handwriting, Hind for body). Site: `marketing/universe/site` (standalone, no build step). Film: `marketing/universe/video`. Chosen ideas: ink reveal (P03/E01) as the site's hero, E08 headlines, E04 dust for the lost ₹650, E06 phone flip, E09 concave ring; the film used E04, E07, E08, E06 and ink writing synced to the recorded call.
+- **An `IntersectionObserver` ignores a target hidden by `clip-path`.** Observe the unclipped parent and reveal the child, or the mask never opens.
+- **Never leave a headline hidden if scripts are slow:** start the hidden state only under a `.js` class set by a one-line inline script, and add a short timeout failsafe for the opening headline.
+- **A canvas ink reveal** needs three erase passes (`destination-out`) to turn solid while the soft edge stays; keep a separate, slower-fading glow canvas drawn with `destination-over`.
+- **Frame-driven particles** must be a pure function of the frame (a start, a home and a scatter position per particle, interpolated) so Remotion's parallel render stays consistent; wait for the display font with `delayRender` before sampling the text.
+- **Publishing a preview as an Artifact:** the page is a fragment (no `<html>`/`<head>`/`<body>`); the files publish alongside it; a dark-only look still sets `color-scheme: dark` on `:root`; query strings do not survive (use the hash or a button for language); load Google Fonts as a fallback. `marketing/universe/build_artifact.py` converts the standalone page.
+- **The shell safety checker** can reject a command that contains `$$` (it reads it as a risky expansion) even when nothing is deleted: put JavaScript that uses `$$` in files written or edited with the file tools, not in shell heredocs. Do not use `rm` with a glob; overwrite files instead.
+
 ## Sources log
 - 2026-11-29: Marina Budarina's "Curated Collection of Prompts" (https://budarina.design/prompts), 24 designs: D01 to D24 and P01 to P08. Read from the page's embedded data (the prompts are not visible on the page, only behind each copy button) and the design images. The web-fetch tool and a direct fetch needed the two hosts added to the environment allowlist first. The page also advertises a paid web-design eBook; it was not read or used.
 - 2026-11-29: "10 website effects that don't feel like AI slop" (a creator reel, 58 s): E01 to E10, M01, R01. Audio not transcribed; captions read at 0.6 s steps; sites named only where visible on screen; the creator's promised link list ("Comment SITES") was not received.
