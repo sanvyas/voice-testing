@@ -55,7 +55,7 @@ def test_old_prices_are_treated_as_ask_the_owner_and_one_tap_refreshes_them(clie
     add_item(client, "Basmati rice, 5 kg", "450")
     add_item(client, "Toor dal, 1 kg", "160")
     profile(client, mode="board")
-    age_item("Toor", 5)
+    age_item("Toor", 10)
     b = client.get(f"{API}/board").json()
     assert b["stale"] == 1 and {i["name"]: i["stale"] for i in b["items"]}["Toor dal, 1 kg"] is True and b["stale_days"] == 2
     cid = client.post(f"{API}/calls", json={}).json()["call"]["id"]
@@ -69,7 +69,7 @@ def test_old_prices_are_treated_as_ask_the_owner_and_one_tap_refreshes_them(clie
 def test_the_freshness_window_can_be_changed_or_switched_off(client):
     add_item(client, "Toor dal, 1 kg", "160")
     age_item("Toor", 5)
-    assert client.put(f"{API}/knowledge", json={"stale_days": 0}).json() == {"stale_days": 0}
+    assert client.put(f"{API}/knowledge", json={"stale_days": 0}).json() == {"stale_days": 0, "price_days": 7}
     assert client.get(f"{API}/board").json()["stale"] == 0
     assert client.put(f"{API}/knowledge", json={"stale_days": 7}).json()["stale_days"] == 7 and client.get(f"{API}/board").json()["stale"] == 0
     assert client.put(f"{API}/knowledge", json={"stale_days": 99}).status_code == 422
@@ -364,3 +364,33 @@ def test_changes_leave_a_short_trail(client, ai):
         assert must in text
     assert {a["area"] for a in log} >= {"business", "board", "prompts", "budget", "integrations"} and log[0]["at"] >= log[-1]["at"]
     assert all(a["area"] == "board" for a in client.get(f"{API}/activity?area=board").json())
+
+
+def test_a_price_that_is_a_few_days_old_is_said_as_usually_and_never_as_stock(client, ai):
+    """Owners miss updates. A price confirmed 5 days ago is still useful ("usually about Rs 160, the shop will confirm"); a stock claim is not."""
+    add_item(client, "Toor dal, 1 kg", "160")
+    add_item(client, "Kaju katli, 1 kg", "900", "sold_out")
+    profile(client, mode="board")
+    age_item("Toor", 5)
+    age_item("Kaju", 3)
+    cid = client.post(f"{API}/calls", json={}).json()["call"]["id"]
+    client.post(f"{API}/calls/{cid}/turns", json={"content": "rate kya hai"})
+    system = ai.calls[0][0]["content"]
+    assert 'Toor dal, 1 kg: usually Rs 160;' in system and "never promise it is in stock" in system
+    assert "Kaju katli, 1 kg: usually Rs 900;" in system and "sold out today" not in system  # a sold-out claim can be wrong after 3 days too
+    age_item("Toor", 10)
+    cid = client.post(f"{API}/calls", json={}).json()["call"]["id"]
+    client.post(f"{API}/calls/{cid}/turns", json={"content": "rate kya hai"})
+    system = ai.calls[-1][0]["content"]
+    assert "Toor dal, 1 kg: do NOT state price or stock" in system and "Rs 160" not in system  # older than the price window: ask the owner
+
+
+def test_the_usually_window_can_be_switched_off_and_keeps_the_other_setting(client, ai):
+    add_item(client, "Toor dal, 1 kg", "160")
+    profile(client, mode="board")
+    age_item("Toor", 5)
+    assert client.put(f"{API}/knowledge", json={"price_days": 0}).json() == {"stale_days": 2, "price_days": 0}  # a partial update keeps stale_days
+    cid = client.post(f"{API}/calls", json={}).json()["call"]["id"]
+    client.post(f"{API}/calls/{cid}/turns", json={"content": "rate kya hai"})
+    assert "Toor dal, 1 kg: do NOT state price or stock" in ai.calls[0][0]["content"]  # exactly the earlier behaviour
+    assert client.put(f"{API}/knowledge", json={"price_days": 61}).status_code == 422

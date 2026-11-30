@@ -38,3 +38,15 @@ def test_owner_app_routes_and_relative_imports_all_exist():
     html = (app / "index.html").read_text()
     for asset in re.findall(r'(?:href|src)="((?!http)[^"]+\.(?:css|js))"', html):
         assert (app / asset).exists(), asset
+
+
+def test_owner_app_never_calls_the_api_without_the_sign_in_token():
+    """A raw fetch or an EventSource cannot carry X-Business-Key, so after sign-in it gets a 401 and the feature silently does nothing
+    (this once broke live call refresh and push notifications). Go through the shared helper (A) instead. login.js is the exception: it sends the key itself."""
+    app = FRONTEND / "assistant"
+    for f in app.rglob("*.js"):
+        if f.name == "login.js" or f.name == "sw.js":
+            continue
+        text = f.read_text()
+        assert "EventSource(" not in text, f"{f.name} opens an event stream that cannot be signed in"
+        assert "fetch('/api/assistant" not in text and 'fetch("/api/assistant' not in text, f"{f.name} calls the API without the helper"

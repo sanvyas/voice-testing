@@ -1,4 +1,4 @@
-const CACHE = 'munshi-v2';
+const CACHE = 'munshi-v3';
 const PRECACHE = [
   '/assistant/',
   '/assistant/app.js',
@@ -11,6 +11,7 @@ const PRECACHE = [
   '/assistant/i18n.js',
   '/assistant/listener.js',
   '/assistant/photo.js',
+  '/assistant/saybox.js',
   '/lab/ui.js',
   '/lab/api.js',
 ];

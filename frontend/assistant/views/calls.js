@@ -120,8 +120,9 @@ export async function render(root, { query }) {
   mount(root, head, setupBox, tabs, h('div', { class: 'scroll', style: 'padding-top:0' }, foot, sum, panel, list));
   drawHead(); drawTabs(); drawPanel(); drawList();
   await fetchList();
-  // SSE: live-refresh when a new call comes in
-  let sse = null;
-  try { sse = new EventSource('/api/assistant/events'); sse.onmessage = () => { if (alive) fetchList(); }; sse.onerror = () => { sse?.close(); sse = null; }; } catch { /* SSE not available */ }
-  return () => { alive = false; clearTimeout(timer); sse?.close(); };
+  // New calls appear on their own: a quiet refresh every 20 seconds while this screen is open and visible, and at once when the app comes back to the front.
+  // (A browser event stream cannot carry the sign-in token, so this polls through the same helper as everything else.)
+  const refresh = () => { if (alive && !document.hidden && !q.trim()) fetchList().catch(() => {}); };
+  const poll = setInterval(refresh, 20000); document.addEventListener('visibilitychange', refresh);
+  return () => { alive = false; clearTimeout(timer); clearInterval(poll); document.removeEventListener('visibilitychange', refresh); };
 }

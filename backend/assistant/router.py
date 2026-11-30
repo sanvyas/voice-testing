@@ -443,6 +443,19 @@ class TermIn(Strict):
     term: str = Field(min_length=1, max_length=80)
 
 
+class StarterIn(Strict):
+    kind: str = Field(min_length=1, max_length=20, pattern="^[a-z]+$")
+
+
+@router.post("/board/starter")
+def board_starter(body: StarterIn, session: Session = Depends(get_session)):
+    """Put the common items for this kind of shop on the board with no price, so one spoken line can price them."""
+    r = board.seed_starter(session, body.kind)
+    if r["added"]:
+        config.audit(session, "board", f"Added {r['added']} common {body.kind} items to the board (no prices yet)")
+    return {**r, "board": board.board_out(session)}
+
+
 @router.post("/board/photo", dependencies=[Depends(throttle("photo", 10))])
 async def board_from_photo(file: UploadFile = File(...)):
     """Read a photo of a price list, shelf, rate board or bill. Returns what it found for the owner to review. Nothing is changed yet."""
@@ -543,6 +556,17 @@ class StartCall(Strict):
 class TurnIn(Strict):
     content: str = Field(min_length=1, max_length=4000)
     audio_seconds: float = Field(default=0, ge=0, le=300)
+
+
+class OrderStatusIn(Strict):
+    status: str = Field(pattern="^(new|packed|done)$")
+
+
+@router.put("/orders/{call_id}")
+def put_order_status(call_id: str, body: OrderStatusIn, session: Session = Depends(get_session)):
+    """new, packed or done. Done also clears the call from "Needs you"."""
+    call = _mine(session, Call, call_id, "Call")
+    return {"id": call.id, "status": people.set_order_status(session, call, body.status), "reviewed": call.reviewed}
 
 
 class NoteIn(Strict):

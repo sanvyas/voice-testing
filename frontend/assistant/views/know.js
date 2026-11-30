@@ -5,6 +5,7 @@ import { t, getLang, money, freshness } from '../i18n.js';
 import { icon, sheet, toast } from '../kit.js';
 import { shrink } from '../photo.js';
 import { makeListener, canRecord } from '../listener.js';
+import { SayBox } from '../saybox.js';
 
 const FACT = { delivery: ['होम डिलीवरी', 'Home delivery'], address: ['दुकान का पता', 'Shop address'], hours: ['समय', 'Timing'], rules: ['नियम', 'Rules'], payment: ['पेमेंट', 'Payment'], offers: ['ऑफ़र', 'Offers'], services: ['सेवाएँ', 'Services'], other: ['अन्य', 'Other'] };
 const FACT_KEYS = Object.keys(FACT);
@@ -36,6 +37,7 @@ export async function render(root) {
   const factRow = (f) => h('div', { class: 'krow tap', role: 'button', tabindex: 0, 'aria-label': t(['बदलें: ', 'Edit: ']) + headName(f), onclick: () => editFact(f), onkeydown: (e) => { if (e.key === 'Enter') editFact(f); } },
     h('div', { class: 'main' }, h('div', { class: 'n' }, headName(f)), h('div', { class: 'tx' }, f.text), h('div', { class: 'f' + (f.stale ? ' stale' : '') }, freshness(f.age_hours))),
     f.stale ? still(f.id) : null, pen());
+  const say = SayBox({ onDone: () => refresh().catch(() => {}), hint: t(['रेट बदला या कुछ खत्म हो गया? यहाँ एक लाइन में बताइए।', 'Rate changed or something finished? Say it here in one line.']) });
   const refresh = async () => { shop = await A('/shop'); window.dispatchEvent(new Event('munshi-changed')); if (alive) draw(); };
 
   // ---- editing and removing a row ----
@@ -157,6 +159,7 @@ export async function render(root) {
     const group = (title, rows, cls = '', action = null) => rows.length ? h('div', { class: 'group ' + cls }, h('div', { class: 'ghead' }, h('h3', {}, title), action), h('div', { class: 'gbox' }, ...rows)) : null;
     mount(body, h('h1', { class: 'page-title' }, t(['दुकान की जानकारी', 'Shop info'])),
       h('div', { class: 'lead' }, t(['Munshi सिर्फ़ यही बोलता है। जो यहाँ नहीं है, उसपर कहेगा कि आप कॉल करेंगे।', 'Munshi says only this. For anything missing, it says you will call back.'])),
+      say,
       pendingCard(),
       group(t([`फिर से जाँचें · ${staleItems.length} पुरानी`, `Recheck · ${staleItems.length} out of date`]), staleItems, 'stale', staleItems.length > 1 ? h('button', { class: 'pill-btn warn', onclick: confirmAll }, icon('check', 20), t([' सब सही हैं', ' All still right'])) : null),
       group(t(['रेट', 'Rates']), shop.rates.filter((r) => !r.stale).map(rateRow)),

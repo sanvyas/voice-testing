@@ -296,3 +296,22 @@ button:focus-visible, a:focus-visible { border-radius: 12px; }
 .oc-sum { margin: 6px 0 2px; font-size: 16px; line-height: 1.5; }
 .oc-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .oc-meta span { font-size: 13.5px; padding: 3px 10px; border-radius: 8px; background: var(--ncalls-bg); color: var(--ink); }
 .oc-act { display: flex; gap: 8px; padding: 10px 16px 14px; } .oc-act .pill-btn { text-decoration: none; }
+
+/* say it in one line */
+.saybox { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.saybox textarea { width: 100%; min-height: 78px; border: 1.5px solid var(--ring); border-radius: 14px; padding: 12px 14px; font: 500 17px/1.45 var(--f); resize: none; background: var(--card); color: var(--ink); }
+.sayhint { font-size: 14px; color: var(--muted); line-height: 1.45; }
+.sayrow { display: flex; gap: 10px; align-items: center; } .sayrow .big { flex: 1; width: auto; margin: 0; min-height: 54px; font-size: 17px; }
+.roundmic { width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--brand); color: var(--brand); display: flex; align-items: center; justify-content: center; background: none; cursor: pointer; flex: none; } .roundmic[hidden] { display: none; } .roundmic.rec { background: var(--warn); border-color: var(--warn); color: var(--on-brand); }
+.saynote:empty { display: none; } .sayok { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; line-height: 1.45; color: var(--chip-on-t); font-weight: 600; } .sayok svg { margin-top: 2px; flex: none; }
+.saymiss { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14.5px; color: var(--warn-d); margin-top: 6px; }
+.starter { margin-top: 12px; padding: 0 16px; } .starter summary { cursor: pointer; min-height: 52px; display: flex; align-items: center; font-size: 15px; font-weight: 700; color: var(--brand); list-style: none; } .starter summary::-webkit-details-marker { display: none; }
+.srow { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line2); font-size: 16px; } .srow b { color: var(--muted); } .srow.on b { color: var(--brand); }
+
+/* orders as a working list */
+.oc-act { flex-wrap: wrap; } .oc-act .pill-btn { display: inline-flex; align-items: center; gap: 6px; } .pill-btn.solid { background: var(--brand); color: var(--on-brand); border-color: var(--brand); } .pill-btn.wa { border-color: var(--chip-on-t); color: var(--chip-on-t); }
+.ordercard.done { opacity: .62; border-width: 1px; } .ordercard.done .oc-items li { text-decoration: line-through; }
+.ostate { display: inline-block; margin: 8px 0 0; font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: var(--ncalls-bg); color: var(--ink); } .ostate.new { background: var(--warn); color: var(--on-brand); } .ostate.packed { background: var(--brand); color: var(--on-brand); }
+.oc-top { padding-bottom: 0; }
+.packing { padding: 0 16px 6px; } .packing summary { cursor: pointer; min-height: 54px; display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 16px; list-style: none; } .packing summary::-webkit-details-marker { display: none; } .packing .muted { color: var(--muted); font-weight: 500; }
+.pk { display: flex; align-items: baseline; gap: 10px; padding: 11px 0; border-top: 1px solid var(--line2); font-size: 17px; } .pk-n { flex: 1; } .pk-q { color: var(--brand); } .pk-p { font-size: 13.5px; color: var(--muted); min-width: 64px; text-align: right; }

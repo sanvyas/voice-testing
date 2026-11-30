@@ -44,18 +44,20 @@ def activity(session: Session, limit: int = 60, area: str | None = None, *, busi
 # --- how long a price or stock level is trusted --------------------------------------
 
 class KnowledgeIn(BaseModel):
-    stale_days: int = Field(default=2, ge=0, le=30)  # 0 = never treat as out of date
+    stale_days: int = Field(default=2, ge=0, le=30)  # how long "in stock" or "sold out" is trusted. 0 = never treat as out of date
+    price_days: int = Field(default=7, ge=0, le=60)  # after that, how long a price may still be said as "usually about". 0 = off: ask the owner as soon as it is out of date
     model_config = {"extra": "forbid"}
 
 
 def get_knowledge(session: Session) -> dict:
-    return {"stale_days": 2, **(tenant.get(session, "knowledge", {}) or {})}
+    return {"stale_days": 2, "price_days": 7, **(tenant.get(session, "knowledge", {}) or {})}
 
 
 def save_knowledge(session: Session, body: KnowledgeIn) -> dict:
-    tenant.put(session, "knowledge", body.model_dump())
-    audit(session, "board", f"Prices count as out of date after {body.stale_days} day(s)" if body.stale_days else "Prices never count as out of date")
-    return get_knowledge(session)
+    tenant.put(session, "knowledge", {**get_knowledge(session), **body.model_dump(exclude_unset=True)})
+    now = get_knowledge(session)
+    audit(session, "board", (f"Stock counts as out of date after {now['stale_days']} day(s); a price is still said as \"usually\" for {now['price_days']} day(s)" if now["price_days"] else f"Prices count as out of date after {now['stale_days']} day(s)") if now["stale_days"] else "Prices never count as out of date")
+    return now
 
 
 # --- monthly budget ------------------------------------------------------------------

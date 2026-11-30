@@ -100,6 +100,14 @@ def check_code(session: Session, phone: str, code: str) -> str | None:
 
 # --- business and session -------------------------------------------------------------
 
+def _sample_meta(category: str) -> dict:
+    """The demo order carries structured items, so the Orders screen and its packing list can be tried at once."""
+    if category != "order":
+        return {"sample": True}
+    return {"sample": True, "order": {"items": [{"name": "atta", "qty_n": 10, "unit": "kg", "board_name": ""}, {"name": "sugar", "qty_n": 5, "unit": "kg", "board_name": ""}],
+                                      "mode": "delivery", "when": "tomorrow morning", "address": ""}}
+
+
 def _sample_calls(session: Session, biz: Business) -> None:
     """Two calls so the demo shop is not empty: an order that needs the owner, and a sales call that does not."""
     now = utcnow()
@@ -112,7 +120,7 @@ def _sample_calls(session: Session, biz: Business) -> None:
     for phone, name, importance, category, summary, hours_ago, turns in rows:
         started = now - timedelta(hours=hours_ago)
         call = Call(business_id=biz.id, source="phone", status="done", caller_number=phone, caller_name=name, importance=importance, category=category, summary=summary, language="Hindi",
-                    duration_s=38, started_at=started, ended_at=started + timedelta(seconds=38), meta={"sample": True},
+                    duration_s=38, started_at=started, ended_at=started + timedelta(seconds=38), meta=_sample_meta(category),
                     action_items=[{"id": secrets.token_hex(4), "text": "Call Sunil with the rate and delivery time", "done": False}] if importance == "action" else [])
         session.add(call)
         session.flush()

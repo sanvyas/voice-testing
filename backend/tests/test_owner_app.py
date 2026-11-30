@@ -332,3 +332,64 @@ def test_orders_lists_what_each_caller_asked_for(client, ai):
     assert o["name"] == "Sunil" and [i["name"] for i in o["items"]] == ["atta", "sugar"] and o["mode"] == "delivery" and o["when"] == "tomorrow morning" and o["phone"].endswith("43210")
     assert client.get(f"{API}/orders?range=7d").json()["count"] == 1
     assert client.get(f"{API}/orders?range=forever").status_code == 422
+
+
+def test_an_order_moves_from_new_to_packed_to_done_and_clears_needs_you(client, ai):
+    profile(client, mode="board")
+    cid = make_call(client, ai, "98765 43210", RICH)
+    got = client.get(f"{API}/orders").json()
+    assert got["open"] == 1 and got["orders"][0]["status"] == "new"
+    assert [(g["name"], g["unit"], g["qty"]) for g in got["packing"]] == [("Atta", "kg", 10), ("Sugar", "kg", 5)]
+    need_before = client.get(f"{API}/people?tab=need").json()["pending_calls"]
+    assert client.put(f"{API}/orders/{cid}", json={"status": "packed"}).json()["status"] == "packed"
+    assert client.get(f"{API}/orders").json()["orders"][0]["status"] == "packed"
+    assert client.put(f"{API}/orders/{cid}", json={"status": "done"}).json()["reviewed"] is True
+    after = client.get(f"{API}/orders").json()
+    assert after["open"] == 0 and after["orders"][0]["status"] == "done" and after["packing"] == []
+    assert client.get(f"{API}/people?tab=need").json()["pending_calls"] <= need_before
+    assert client.put(f"{API}/orders/{cid}", json={"status": "new"}).json()["reviewed"] is False  # taking it back reopens it
+    assert client.put(f"{API}/orders/{cid}", json={"status": "shipped"}).status_code == 422
+    assert client.put(f"{API}/orders/nope", json={"status": "done"}).status_code == 404
+
+
+def test_the_packing_list_adds_the_same_board_item_across_orders_and_adds_no_money(client, ai):
+    profile(client, mode="board")
+    client.post(f"{API}/board", json={"name": "Atta", "price": "42/kg", "status": "in_stock"})
+    for n in ("98765 43210", "98765 43211"):
+        make_call(client, ai, n, RICH)
+    got = client.get(f"{API}/orders").json()
+    assert got["count"] == 2
+    assert all("total" not in g for g in got["packing"])
+    assert sorted(g["name"] for g in got["packing"]) == ["Atta", "Sugar"] and all(g["orders"] == 2 for g in got["packing"])
+
+
+# --- a kirana starts with the common items, priced by one spoken line --------------------
+
+def test_the_kind_of_shop_is_kept_with_the_profile(client):
+    assert client.get(f"{API}/profile").json()["kind"] == ""
+    assert profile(client, kind="kirana")["kind"] == "kirana"
+    assert client.put(f"{API}/profile", json={"business_name": "X", "owner_name": "Y", "kind": "Kirana Store!"}).status_code == 422  # only a short lowercase word
+
+
+def test_a_kirana_starter_list_is_priced_by_one_spoken_line(client, ai):
+    profile(client, mode="board", kind="kirana")
+    first = client.post(f"{API}/board/starter", json={"kind": "kirana"}).json()
+    assert first["added"] == 30 and all(i["status"] == "ask" and i["price"] == "" for i in first["board"]["items"])
+    assert client.post(f"{API}/board/starter", json={"kind": "kirana"}).json()["added"] == 0  # repeating adds nothing
+    said = client.post(f"{API}/board/say", json={"text": "aata 42, chawal 90, arhar dal 160, namak 20, kaju katli 900"}).json()
+    priced = {c["name"]: c["price"] for c in said["changed"]}
+    assert priced == {"Atta (आटा)": "Rs 42", "Rice (चावल)": "Rs 90", "Toor dal (अरहर दाल)": "Rs 160", "Salt (नमक)": "Rs 20"}
+    assert said["unmatched"] == ["kaju katli 900"]  # never guessed onto another item
+    cid = client.post(f"{API}/calls", json={}).json()["call"]["id"]
+    client.post(f"{API}/calls/{cid}/turns", json={"content": "aata ka rate kya hai"})
+    system = ai.calls[0][0]["content"]
+    assert "Atta (आटा): Rs 42, in stock" in system and "Moong dal (मूँग दाल): do NOT state price or stock" in system  # priced items are quoted, unpriced ones never
+    assert client.post(f"{API}/board/starter", json={"kind": "spaceship"}).status_code == 422
+
+
+def test_spoken_names_in_either_script_find_the_same_item(client):
+    profile(client, mode="board")
+    client.post(f"{API}/board/starter", json={"kind": "kirana"})
+    for spoken, name in [("chini 48", "Sugar (चीनी)"), ("चावल 95", "Rice (चावल)"), ("sooji 40", "Suji (सूजी)"), ("anda 7", "Eggs (अंडे)")]:
+        got = client.post(f"{API}/board/say", json={"text": spoken}).json()
+        assert [c["name"] for c in got["changed"]] == [name], spoken

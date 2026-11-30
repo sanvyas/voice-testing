@@ -57,11 +57,21 @@ def board_out(session: Session) -> dict:
             "stale": sum(1 for i in items if is_stale(i, days)), "stale_days": days}
 
 
+def state_for_callers(i: BoardItem, stale_days: int, price_days: int) -> str:
+    """What Munshi may say about one item. Fresh: its real status. Gone stale: never claim it is in stock (or sold out, it may be back),
+    but a price confirmed within price_days can still be said as "usually about". Older than that: ask the owner."""
+    if not is_stale(i, stale_days):
+        return i.status
+    if i.price and price_days and _confirmed(i) >= utcnow() - timedelta(days=price_days):
+        return "usual"
+    return "ask"
+
+
 def shareable(session: Session) -> list:
-    """The board as the assistant may use it: anything not confirmed lately is treated as "ask the owner", so a price
-    nobody has looked at for days is never quoted. This is what makes daily upkeep unnecessary."""
-    days = config.get_knowledge(session)["stale_days"]
-    return [SimpleNamespace(name=i.name, price=i.price, status="ask" if is_stale(i, days) else i.status) for i in list_items(session)]
+    """The board as the assistant may use it. Owners miss updates, so this degrades in steps instead of going silent:
+    fresh -> said as it is; a few days old -> "usually about Rs X, the shop will confirm" (never stock); older -> "ask the owner"."""
+    knowledge = config.get_knowledge(session)
+    return [SimpleNamespace(name=i.name, price=i.price, status=state_for_callers(i, knowledge["stale_days"], knowledge["price_days"])) for i in list_items(session)]
 
 
 def confirm_all(session: Session) -> int:
@@ -128,8 +138,22 @@ def import_items(session: Session, text: str) -> dict:
     return {"added": added, "skipped": skipped}
 
 
+# Owners say "aata", "chawal", "chini" and write in either script. Words that mean the same thing share one canonical form, so
+# "aata 42" finds "Atta (आटा)". Only plain words for staples live here; everything else is matched as typed.
+ALIASES = [
+    ("atta", "aata", "ata", "आटा"), ("rice", "chawal", "chaawal", "चावल"), ("sugar", "chini", "cheeni", "चीनी"), ("toor", "tur", "arhar", "अरहर", "तूर"),
+    ("moong", "mung", "मूँग", "मूंग"), ("chana", "चना"), ("masoor", "मसूर"), ("urad", "उड़द"), ("dal", "daal", "दाल"), ("rajma", "राजमा"), ("chole", "chhole", "छोले"),
+    ("poha", "पोहा"), ("suji", "sooji", "semolina", "सूजी"), ("besan", "बेसन"), ("maida", "मैदा"), ("salt", "namak", "नमक"), ("tea", "chai", "chaay", "चाय"),
+    ("oil", "tel", "तेल"), ("mustard", "sarson", "sarso", "सरसों"), ("ghee", "घी"), ("haldi", "turmeric", "हल्दी"), ("chilli", "mirch", "mirchi", "मिर्च"),
+    ("dhania", "coriander", "धनिया"), ("jeera", "cumin", "जीरा"), ("biscuits", "biscuit", "बिस्कुट"), ("maggi", "noodles", "मैगी"), ("bread", "ब्रेड"),
+    ("eggs", "egg", "anda", "ande", "अंडे"), ("soap", "sabun", "साबुन"), ("detergent", "surf", "सर्फ़", "सर्फ"), ("toothpaste", "टूथपेस्ट"),
+]
+CANON = {alias: group[0] for group in ALIASES for alias in group}
+
+
 def _tokens(text: str) -> list[str]:
-    return [t for t in re.findall(r"[\wऀ-ॿ]+", (text or "").lower()) if t not in FILLER]
+    words = [CANON.get(t, t) for t in re.findall(r"[\wऀ-ॿ]+", (text or "").lower()) if t not in FILLER]
+    return list(dict.fromkeys(words))  # "Atta (आटा)" is one word, not two
 
 
 def _status_of(clause: str) -> tuple[str | None, str]:
@@ -284,6 +308,8 @@ def facts_for_prompt(items: list[BoardItem]) -> str:
             lines.append(f"- {i.name}: {i.price + ', ' if i.price else 'price: ask the owner, '}in stock")
         elif i.status == "sold_out":
             lines.append(f"- {i.name}: sold out today")
+        elif i.status == "usual":
+            lines.append(f"- {i.name}: usually {i.price}; today's price and stock are NOT confirmed, so say \"usually about {i.price}, the shop will confirm\" and never promise it is in stock")
         else:
             lines.append(f"- {i.name}: do NOT state price or stock; take a message")
     return "\n".join(lines)
@@ -291,9 +317,33 @@ def facts_for_prompt(items: list[BoardItem]) -> str:
 
 def summary_for_reply(items: list[BoardItem], limit: int = 8) -> str:
     """One line for the WhatsApp reply: what is on today's board."""
-    shown = [i for i in items if i.status != "ask"][:limit]
+    shown = [i for i in items if i.status in ("in_stock", "sold_out")][:limit]
     parts = [f"{i.name} {i.price}".strip() + (" (sold out)" if i.status == "sold_out" else "") for i in shown]
     return "; ".join(parts)
+
+
+# Seeded once for a kind of shop, with no price and status "ask": Munshi never quotes an item until the owner has priced it, and one spoken
+# line ("aata 42, chini 48, dal 160") then prices many at once. Names carry both scripts so the owner sees what they expect.
+STARTER = {
+    "kirana": ["Atta (आटा)", "Rice (चावल)", "Sugar (चीनी)", "Toor dal (अरहर दाल)", "Moong dal (मूँग दाल)", "Chana dal (चना दाल)", "Masoor dal (मसूर दाल)", "Urad dal (उड़द दाल)",
+               "Rajma (राजमा)", "Chole (छोले)", "Poha (पोहा)", "Suji (सूजी)", "Besan (बेसन)", "Maida (मैदा)", "Salt (नमक)", "Tea (चाय पत्ती)", "Mustard oil (सरसों तेल)",
+               "Refined oil (रिफाइंड तेल)", "Ghee (घी)", "Haldi (हल्दी)", "Red chilli powder (लाल मिर्च)", "Dhania powder (धनिया)", "Jeera (जीरा)", "Biscuits (बिस्कुट)",
+               "Maggi (मैगी)", "Bread (ब्रेड)", "Eggs (अंडे)", "Soap (साबुन)", "Detergent (सर्फ़)", "Toothpaste (टूथपेस्ट)"],
+}
+
+
+def seed_starter(session: Session, kind: str) -> dict:
+    """Add the common items for this kind of shop that are not on the board yet. Safe to repeat."""
+    names = STARTER.get(kind)
+    if names is None:
+        raise ServiceError("There is no starter list for this kind of shop yet.", 422)
+    items = list_items(session)
+    added = 0
+    for name in names:
+        if find_existing(name, items) is None:
+            items.append(add_item(session, name, "", "ask"))
+            added += 1
+    return {"added": added, "kind": kind}
 
 
 DEMO_BOARD = [("Basmati rice, 5 kg", "450", "in_stock"), ("Toor dal, 1 kg", "160", "in_stock"), ("Kaju katli, 1 kg", "900", "sold_out"), ("Sugar, 50 kg bag", "2150", "ask")]

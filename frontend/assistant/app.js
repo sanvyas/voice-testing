@@ -5,6 +5,7 @@ import { setBusinessKey, getBusinessKey, setUnauthorizedHandler } from '/lab/api
 import { t, setLang, getLang } from './i18n.js';
 import { icon, isOnline, setOnline } from './kit.js';
 import { shell, load, refreshBadge, saveProfile } from './shell.js';
+import { A } from './net.js';
 
 // A business opens its private link (…/assistant/?k=KEY) once; the key is kept on this device and removed from the address bar.
 // New links carry the key after '#' (browsers never send that part to the server, so it stays out of access logs); older links used '?k='.
@@ -79,7 +80,7 @@ window.addEventListener('munshi-changed', refreshBadge);
   if ('serviceWorker' in navigator && 'PushManager' in window) {
     navigator.serviceWorker.ready.then(async (reg) => {
       try {
-        const r = await fetch('/api/assistant/push/key'); const { key, enabled } = await r.json();
+        const { key, enabled } = await A('/push/key');
         if (!enabled || !key) return;
         let sub = await reg.pushManager.getSubscription();
         if (!sub) {
@@ -87,7 +88,7 @@ window.addEventListener('munshi-changed', refreshBadge);
           const raw = atob((key + pad).replace(/-/g, '+').replace(/_/g, '/'));
           sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from([...raw].map(c => c.charCodeAt(0))) });
         }
-        await fetch('/api/assistant/push/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sub.toJSON()) });
+        await A('/push/subscribe', { method: 'POST', body: sub.toJSON() });
       } catch { /* push not available or denied */ }
     }).catch(() => {});
   }

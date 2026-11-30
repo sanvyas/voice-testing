@@ -30,7 +30,7 @@ What is worth keeping is the structure:
 | Call answerer, after-hours line | Live. Says it is an AI, notes the call | none |
 | New patient intake | Name and need are noted per call | no clinic-specific questions |
 | Booking | An "appointment" call becomes Needs you; the prompt forbids promising | no appointment record, no confirm step |
-| Knowledge base (fees, FAQs) | Live: Shop info with freshness and "callers asked" | stale fees are still said firmly |
+| Knowledge base (fees, FAQs) | Live: Shop info with freshness and "callers asked" | none for priced items in board mode: a price older than the window is already said as "usually about ₹X, the shop will confirm" (7 days, adjustable) and older than that it is not quoted. Fees written as plain facts (not board items) are not covered yet |
 | Waits for the owner | Live: Needs you tab, replies are suggestions | |
 | Morning page | A small "Today" strip | not a page, no appointments in it |
 | Reminders, recalls, no-shows, quotes, reviews | Not built | needs outgoing messages |
@@ -42,7 +42,7 @@ The corpus already has a "Smile Dental Clinic" pack (27 clinic conversations, 33
 ## 5. Designing for owners who do not update things
 These rules come before any feature.
 - **Booking is a request plus one tap.** Munshi never writes into a diary the owner will not keep current. The caller gives a preferred day and time; it lands in Needs you as "Ravi, tooth pain, Thursday evening"; the owner taps Confirm, Change or Decline. Confirming opens the owner's own WhatsApp (or phone) with the message already typed, so it works without any WhatsApp approval from Meta.
-- **A missed update must fail safe.** A fee that was not confirmed in the last 30 days is said as "usually about ₹X, the doctor will confirm", never as a firm figure. Timings and holiday closures are asked about, not assumed.
+- **A missed update must fail safe.** (The board already does this for priced items; see `docs/KIRANA_WORKFLOW.md`. Clinic fees would reuse it.) A fee that was not confirmed in the last 30 days is said as "usually about ₹X, the doctor will confirm", never as a firm figure. Timings and holiday closures are asked about, not assumed.
 - **One question a day, never a form.** On the morning page: "Still ₹800 for a scaling? Yes / Change." Skipping costs nothing; the answer only affects how firmly Munshi states the fact.
 - **Learn from callers instead of asking owners to type.** If three people ask about whitening and there is no entry, it shows up as "Callers asked about whitening. Add the price?" (this list already exists).
 - **Stock is a tap, not a count.** One button, "Finished", on items patients or the doctor name. No quantities.

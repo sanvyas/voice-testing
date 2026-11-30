@@ -84,6 +84,52 @@ def people(session: Session, tab: str = "need", q: str = "", rng: str = "any") -
             "today": {"handled": len(today), "orders": sum(1 for c in today if ((c.meta or {}).get("order") or {}).get("items") or c.category == "order")}}
 
 
+ORDER_STATES = ("new", "packed", "done")
+
+
+def order_status(c: Call) -> str:
+    """new, packed or done. "done" is the same thing as the call being reviewed, so there is one "done" in the app, not two."""
+    if c.reviewed:
+        return "done"
+    s = (c.meta or {}).get("order_status")
+    return s if s in ("new", "packed") else "new"
+
+
+def set_order_status(session: Session, call: Call, status: str) -> str:
+    if status not in ORDER_STATES:
+        raise ServiceError("Unknown order status", 422)
+    call.meta = {**(call.meta or {}), "order_status": status}  # a new dict, so it is saved
+    call.reviewed = status == "done"
+    session.flush()
+    return status
+
+
+def packing_list(session: Session, rows: list[dict]) -> list[dict]:
+    """What to pull off the shelves for the orders still open: items summed by the board's name and unit. No money is added up, only the board's own price is shown beside the item."""
+    board_items = {i.name.strip().lower(): i for i in board.list_items(session)}
+    groups: dict[tuple[str, str], dict] = {}
+    for r in rows:
+        if r["status"] == "done":
+            continue
+        for it in r["items"]:
+            key_name = (it.get("board_name") or it.get("name") or "").strip()
+            if not key_name:
+                continue
+            unit = (it.get("unit") or "").strip().lower()
+            g = groups.setdefault((key_name.lower(), unit), {"name": key_name, "unit": it.get("unit") or "", "qty": 0.0, "known": True, "orders": 0, "price": ""})
+            g["orders"] += 1
+            qty = it.get("qty_n")
+            if isinstance(qty, (int, float)) and qty > 0:
+                g["qty"] += qty
+            else:
+                g["known"] = False
+            b = board_items.get((it.get("board_name") or "").strip().lower())
+            if b is not None and b.price:
+                g["price"] = b.price
+    out = [{"name": g["name"], "unit": g["unit"], "qty": (int(g["qty"]) if g["qty"] == int(g["qty"]) else round(g["qty"], 2)) if g["known"] else None, "orders": g["orders"], "price": g["price"]} for g in groups.values()]
+    return sorted(out, key=lambda g: g["name"].lower())
+
+
 def orders(session: Session, rng: str = "today") -> dict:
     """The calls that carried an order, newest first: what was asked for, when, and where. The same test as the home screen's order count."""
     names = _contact_names(session)
@@ -94,8 +140,8 @@ def orders(session: Session, rng: str = "today") -> dict:
         if not (o.get("items") or c.category == "order") or _days_ago(c.started_at) > limit:
             continue
         out.append({"id": c.id, "key": c.caller_number or f"call:{c.id}", "phone": c.caller_number, "name": _display_name(c, names), "summary": c.summary, "at": iso(c.started_at),
-                    "days_ago": _days_ago(c.started_at), "reviewed": c.reviewed, "items": o.get("items") or [], "mode": o.get("mode") or "", "when": o.get("when") or "", "address": o.get("address") or ""})
-    return {"range": rng, "count": len(out), "orders": out}
+                    "days_ago": _days_ago(c.started_at), "reviewed": c.reviewed, "status": order_status(c), "items": o.get("items") or [], "mode": o.get("mode") or "", "when": o.get("when") or "", "address": o.get("address") or ""})
+    return {"range": rng, "count": len(out), "open": sum(1 for o in out if o["status"] != "done"), "orders": out, "packing": packing_list(session, out)}
 
 
 # --- the thread with one person ------------------------------------------------------------

@@ -4,6 +4,7 @@ import { A } from '../net.js';
 import { t, isHi } from '../i18n.js';
 import { icon, toast, telLink } from '../kit.js';
 import { shell, saveProfile, go } from '../shell.js';
+import { SayBox } from '../saybox.js';
 
 const KINDS = [['kirana', ['किराना', 'Grocery'], 'A neighbourhood grocery store.'], ['sweets', ['मिठाई / रेस्तराँ', 'Sweets / food'], 'A sweet shop and food business.'], ['salon', ['सैलून', 'Salon'], 'A salon.'], ['clinic', ['क्लिनिक', 'Clinic'], 'A clinic.'],
   ['tailor', ['टेलर / कपड़े', 'Tailor / clothes'], 'A tailor and clothing shop.'], ['garage', ['गैराज', 'Garage'], 'A vehicle garage.'], ['coaching', ['कोचिंग', 'Coaching'], 'A coaching class.'], ['factory', ['फ़ैक्ट्री / थोक', 'Factory / wholesale'], 'A small factory or wholesale business.'], ['other', ['कुछ और', 'Something else'], '']];
@@ -27,19 +28,38 @@ export async function render(root, { param }) {
   const back = () => { if (step > 1) { step -= 1; history.replaceState(null, '', `#/start/${step}`); paint(); } else go('#/calls'); };
   async function finish() { try { await saveProfile({ onboarded: true }); toast(t(['सब तैयार है!', 'All set!'])); go('#/calls'); } catch (e) { toast(e.message, { bad: true }); } }
 
+  // A kirana does not type a row per item: the common items are put on the board unpriced, and one spoken or typed line prices many at once.
+  let starter = null;
+  async function loadStarter() { if (starter) return; try { starter = (await A('/board/starter', { method: 'POST', body: { kind: 'kirana' } })).board; } catch { starter = { items: [] }; } if (step === 3) paint(); }
+  const priced = () => (starter ? starter.items.filter((i) => i.price).length : 0);
+  function kiranaRates() {
+    loadStarter();
+    const count = h('summary', {}); const list = h('div', { class: 'starterlist' });
+    const draw = () => {
+      const items = starter ? starter.items : [];
+      mount(count, t([`${priced()} / ${items.length} के रेट बताए · पूरी सूची देखें`, `${priced()} of ${items.length} priced · see the full list`]));
+      mount(list, ...items.map((i) => h('div', { class: 'srow' + (i.price ? ' on' : '') }, h('span', {}, i.name), h('b', {}, i.price ? i.price.replace(/^Rs /, '₹') : '—'))));
+    };
+    draw();
+    return { title: t(['अपने रेट बोलिए', 'Say your rates']), sub: t(['एक ही लाइन में कई रेट बोल या लिख दीजिए। जिस चीज़ का रेट नहीं बताएँगे, Munshi उसका रेट नहीं बोलेगा, पर ऑर्डर ले लेगा।', 'Say or type many rates in one line. For anything you do not price, Munshi will not quote a rate, but it will still take the order.']),
+      view: [SayBox({ onDone: async () => { try { starter = await A('/board'); } catch { /* the list refreshes next time */ } draw(); } }),
+        h('details', { class: 'cardw starter' }, count, list)],
+      ok: () => true, save: async () => { if (priced()) await saveProfile({ mode: 'board' }); } };
+  }
+
   const steps = {
     1: () => ({ title: t(['आपकी दुकान', 'Your shop']), sub: t(['Munshi कॉल पर इन्हीं नामों से बात करेगा।', 'Munshi will use these names on calls.']),
       view: [h('div', { class: 'cardw form' }, input(t(['आपका नाम', 'Your name']), 'owner', { autocomplete: 'name', maxlength: 80 }), input(t(['दुकान का नाम', 'Shop name']), 'biz', { maxlength: 120 })),
         h('div', { class: 'f', style: 'margin:6px 2px 0' }, t(['आप क्या करते हैं?', 'What do you do?'])), h('div', { class: 'chips' }, ...KINDS.map(([k, l]) => h('button', { class: 'rchip' + (f.kind === k ? ' on' : ''), 'aria-pressed': String(f.kind === k), onclick: () => { f.kind = k; paint(); } }, t(l)))),
         h('p', { class: 'note' }, t(['Munshi कॉल करने वाले को बताता है कि वह AI सहायक है और बातचीत नोट की जाती है।', 'Munshi tells callers it is an AI assistant and that the conversation is noted.']))],
       ok: () => f.owner.trim() && f.biz.trim() || toast(t(['अपना और दुकान का नाम लिखें', 'Enter your name and the shop name']), { bad: true }),
-      save: () => saveProfile({ owner_name: f.owner.trim(), business_name: f.biz.trim(), about: (KINDS.find((k) => k[0] === f.kind) || [])[2] || p.about || '' }) }),
+      save: () => saveProfile({ owner_name: f.owner.trim(), business_name: f.biz.trim(), about: (KINDS.find((k) => k[0] === f.kind) || [])[2] || p.about || '', kind: f.kind || p.kind || '' }) }),
     2: () => ({ title: t(['समय और पता', 'Timing and address']), sub: t(['ग्राहक पूछते हैं, तो Munshi यही बताएगा।', 'Munshi tells callers this when they ask.']),
       view: [h('div', { class: 'cardw form' }, h('div', { class: 'two' }, input(t(['दुकान खुलती है', 'Opens at']), 'open', { type: 'time' }), input(t(['बंद होती है', 'Closes at']), 'close', { type: 'time' })),
         input(t(['दुकान का पता', 'Shop address']), 'addr', { maxlength: 200, autocomplete: 'street-address' }), input(t(['होम डिलीवरी (अगर है)', 'Home delivery (if you have it)']), 'delivery', { maxlength: 300, placeholder: t(['जैसे: 3 किमी तक, ₹500 से ऊपर मुफ़्त', 'e.g. within 3 km, free above ₹500']) }))],
       ok: () => (f.open && f.close && f.addr.trim()) || toast(t(['समय और पता लिखें', 'Enter the timing and the address']), { bad: true }),
       save: () => saveProfile({ open: f.open, close: f.close, address: f.addr.trim(), delivery: f.delivery.trim() }) }),
-    3: () => ({ title: t(['कुछ रेट जोड़ें', 'Add a few rates']), sub: t(['जो रेट यहाँ होंगे, सिर्फ़ वही Munshi बोलेगा। बाकी रेट बाद में फ़ोटो से भी जोड़ सकते हैं।', 'Munshi quotes only the rates you add here. You can add the rest later, even from a photo.']),
+    3: () => f.kind === 'kirana' ? kiranaRates() : ({ title: t(['कुछ रेट जोड़ें', 'Add a few rates']), sub: t(['जो रेट यहाँ होंगे, सिर्फ़ वही Munshi बोलेगा। बाकी रेट बाद में फ़ोटो से भी जोड़ सकते हैं।', 'Munshi quotes only the rates you add here. You can add the rest later, even from a photo.']),
       view: [h('div', { class: 'cardw form' }, ...f.rates.map((r, i) => h('div', { class: 'two' }, h('label', { class: 'f' }, i === 0 ? t(['नाम', 'Item']) : '', h('input', { value: r.name, maxlength: 120, placeholder: [t(['आटा', 'Atta']), t(['चीनी', 'Sugar']), t(['चावल', 'Rice'])][i], 'aria-label': t(['नाम', 'Item']) + ' ' + (i + 1), oninput: (e) => { r.name = e.target.value; } })),
         h('label', { class: 'f' }, i === 0 ? t(['रेट', 'Rate']) : '', h('input', { value: r.price, maxlength: 40, placeholder: '44/kg', 'aria-label': t(['रेट', 'Rate']) + ' ' + (i + 1), oninput: (e) => { r.price = e.target.value; } }))))),
         h('button', { class: 'outline', onclick: () => go('#/know') }, t(['फ़ोटो या फ़ाइल से जोड़ें', 'Add from a photo or file instead']))],

@@ -26,7 +26,7 @@ SECRET_BOX = None  # set at startup (lab/app.py) so background work can read sav
 MAX_TURNS = 60  # caller + assistant messages in one call; a cost and runaway guard
 INR_PER_USD = 95.0
 DEFAULT_PROFILE = {"business_name": "", "owner_name": "", "about": "", "hours": "", "faq": "", "rules": "", "languages": ["hi", "en"], "owner_phone": "", "assistant_on": True, "address": "", "mode": "message", "whatsapp_on": True,
-                   "voice": "v1", "open": "", "close": "", "delivery": "", "forwarding_done": False, "confirmed": {}, "ui_lang": "hi", "notes": [], "onboarded": False}
+                   "voice": "v1", "open": "", "close": "", "delivery": "", "forwarding_done": False, "confirmed": {}, "ui_lang": "hi", "notes": [], "onboarded": False, "kind": ""}
 
 
 # --- phone numbers ------------------------------------------------------------------
@@ -76,6 +76,7 @@ class ProfileIn(BaseModel):
     ui_lang: str = Field(default="hi", pattern="^(hi|en)$")  # the language the owner reads the app in: call notes are translated into it
     confirmed: dict = Field(default_factory=dict)  # when the owner last said a shop fact (address, hours, delivery, rules) is still right
     onboarded: bool = False  # the owner has been through the first-run steps
+    kind: str = Field(default="", max_length=20, pattern="^[a-z]*$")  # what the business is (kirana, clinic...): decides which starter list and later which workflow
     notes: list[dict] = Field(default_factory=list, max_length=20)  # extra shop information under the owner's own heading: payment, offers, services, other
 
     model_config = {"extra": "forbid", "str_strip_whitespace": True}
