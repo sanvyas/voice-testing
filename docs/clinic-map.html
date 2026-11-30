@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Munshi for a clinic: the map</title>
+<style>
+@font-face{font-family:Anek;src:url(../frontend/assistant/fonts/anek-devanagari-400-700.woff2) format("woff2");font-weight:400 700;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9}
+@font-face{font-family:Anek;src:url(../frontend/assistant/fonts/anek-latin-400-700.woff2) format("woff2");font-weight:400 700;unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212,U+20AC}
+:root{--ink:#0C0D12;--p:#14161F;--p2:#1D2030;--line:rgba(255,255,255,.14);--snow:#F6F5F1;--mut:#A3A6B5;--cobalt:#4660FF;--lime:#CCFF3D;--warn:#F59E0B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1600px;background:radial-gradient(90% 55% at 78% 0%,#1B1F33,var(--ink) 68%);color:var(--snow);font-family:Anek,system-ui,sans-serif;padding:56px 64px 48px;-webkit-font-smoothing:antialiased}
+h1{font-weight:600;font-size:54px;letter-spacing:-.03em;line-height:1.08}
+.sub{color:var(--mut);font-size:21px;margin-top:10px;max-width:1100px;line-height:1.45}
+.legend{display:flex;gap:26px;margin:26px 0 22px;font-size:17px;color:var(--mut)}
+.legend span{display:flex;align-items:center;gap:9px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.live{background:var(--lime)} .p1{background:var(--cobalt)} .later{background:transparent;box-shadow:inset 0 0 0 2px #6b6f86}
+.row{display:grid;gap:16px}
+.base{grid-template-columns:repeat(4,1fr);margin-bottom:16px}
+.tile{background:var(--p);border-radius:16px;padding:16px 20px;box-shadow:inset 0 0 0 1px var(--line);font-size:19px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tile small{color:var(--mut);font-size:15px}
+.lab{font-size:15px;color:var(--mut);margin:0 4px 8px;font-weight:600}
+.arrow{height:26px;display:flex;justify-content:center;color:#6b6f86;font-size:24px}
+.deps{grid-template-columns:1.25fr 1.15fr .8fr .8fr}
+.dep{background:var(--p);border-radius:20px;padding:20px 22px;box-shadow:inset 0 0 0 1px var(--line)}
+.dep h2{font-size:23px;font-weight:600;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:baseline}
+.dep h2 em{font-style:normal;font-size:14px;font-weight:600;color:var(--mut)}
+.dep .why{font-size:15.5px;color:var(--mut);margin:4px 0 12px;line-height:1.4}
+.ag{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:17.5px;line-height:1.35}
+.ag .dot{margin-top:6px}
+.ag small{display:block;color:var(--mut);font-size:14.5px;margin-top:1px}
+.p1t{color:#9FB0FF;font-size:12.5px;font-weight:700;margin-left:6px} .lt{color:#8c90a6;font-size:12.5px;font-weight:700;margin-left:6px}
+.kn{grid-template-columns:1.6fr 1fr;margin-top:16px}
+.kbox{background:var(--p2);border-radius:20px;padding:18px 22px;box-shadow:inset 0 0 0 1px var(--line)}
+.kbox h2{font-size:21px;font-weight:600} .kbox p{font-size:16.5px;color:var(--mut);margin-top:6px;line-height:1.45}
+.foot{margin-top:22px;font-size:16px;color:var(--mut);display:flex;justify-content:space-between}
+b.lm{color:var(--lime)}
+</style></head><body>
+<h1>Munshi for an appointment business</h1>
+<p class="sub">One clinic, drawn as a map. The reel's idea, rebuilt for an owner who keeps a paper register and talks on WhatsApp. Munshi quietly becomes the place the work lives, so nothing here asks them to connect a tool.</p>
+<div class="legend"><span><i class="dot live"></i>Live today</span><span><i class="dot p1"></i>Phase 1: no outgoing messages needed</span><span><i class="dot later"></i>Later: needs WhatsApp sending, approvals or more</span></div>
+
+<div class="lab">What the clinic already has</div>
+<div class="row base">
+  <div class="tile">Phone line <small>Munshi answers</small><i class="dot live"></i></div>
+  <div class="tile">WhatsApp <small>receive first, send later</small><i class="dot p1"></i></div>
+  <div class="tile">Paper register <small>replaced by one list</small><i class="dot p1"></i></div>
+  <div class="tile">Fee board <small>photo or voice</small><i class="dot live"></i></div>
+</div>
+<div class="arrow">↓</div>
+
+<div class="row deps">
+  <div class="dep"><h2>Front desk <em>Munshi answers</em></h2><p class="why">Every call, including after hours.</p>
+    <div class="ag"><i class="dot live"></i><div>Answers every call and says it is an AI</div></div>
+    <div class="ag"><i class="dot live"></i><div>Notes who called and what they need<small>Shown as one line in "Needs you"</small></div></div>
+    <div class="ag"><i class="dot p1"></i><div>Flags urgent calls first<span class="p1t">PHASE 1</span><small>Pain, swelling, bleeding after a visit. No medical advice, the doctor is told at once</small></div></div>
+    <div class="ag"><i class="dot p1"></i><div>Takes an appointment request<span class="p1t">PHASE 1</span><small>Name, problem, preferred day and time. Never promises a slot</small></div></div>
+    <div class="ag"><i class="dot p1"></i><div>One tap to confirm, change or decline<span class="p1t">PHASE 1</span><small>The owner stays in charge of the diary</small></div></div>
+  </div>
+  <div class="dep"><h2>Follow-ups <em>keeps the chair full</em></h2><p class="why">Needs messages Munshi can send on its own.</p>
+    <div class="ag"><i class="dot later"></i><div>Reminder the day before<span class="lt">LATER</span></div></div>
+    <div class="ag"><i class="dot later"></i><div>No-show: ask within the hour<span class="lt">LATER</span></div></div>
+    <div class="ag"><i class="dot later"></i><div>Offer a freed slot to people waiting<span class="lt">LATER</span></div></div>
+    <div class="ag"><i class="dot later"></i><div>Check-up due in six months<span class="lt">LATER</span><small>From the visit list, patient agreed to be contacted</small></div></div>
+    <div class="ag"><i class="dot later"></i><div>Treatment quote, then a nudge on day 3<span class="lt">LATER</span><small>Goes only after the doctor says yes</small></div></div>
+  </div>
+  <div class="dep"><h2>Reviews</h2><p class="why">After a visit.</p>
+    <div class="ag"><i class="dot later"></i><div>Ask happy patients the next day<span class="lt">LATER</span></div></div>
+    <div class="ag"><i class="dot later"></i><div>Unhappy ones reach the owner first<span class="lt">LATER</span></div></div>
+  </div>
+  <div class="dep"><h2>Stock</h2><p class="why">Never a counting job.</p>
+    <div class="ag"><i class="dot p1"></i><div>One tap: "finished"<span class="p1t">PHASE 1</span></div></div>
+    <div class="ag"><i class="dot later"></i><div>Weekly "anything running low?"<span class="lt">LATER</span><small>Skippable, never blocks</small></div></div>
+  </div>
+</div>
+
+<div class="row kn">
+  <div class="kbox"><h2>One shop-info page that every job reads</h2><p>Fees, timings, doctors, common questions, clinic rules. Already live, with freshness and the "callers asked, I could not answer" list. <b class="lm">Phase 1 change:</b> a fee that has not been confirmed recently is said as "usually ₹X, the doctor will confirm", never as a firm figure. Munshi asks one question a day ("Still ₹800? Yes / Change") and learns gaps from what callers ask.</p></div>
+  <div class="kbox"><h2>The owner's morning page</h2><p>One screen: appointment requests waiting, urgent calls, calls missed overnight, the one question for today. Today there is a small "Today" strip. <b class="lm">Phase 1</b> turns it into the page. Nothing reaches a patient without the owner's yes.</p></div>
+</div>
+<div class="foot"><span>Numbers and tiles in the source reel were "illustrative"; this map shows what Munshi can honestly do, in order.</span><span>Munshi · design map · Ink &amp; Cobalt</span></div>
+</body></html>
